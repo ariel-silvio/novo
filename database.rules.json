@@ -1,0 +1,41 @@
+{
+  "rules": {
+    "adminKeys": {
+      ".read": false,
+      ".write": false
+    },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.isString() && root.child('adminKeys').child(newData.val()).val() === true"
+      }
+    },
+    "state": {
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "round": {
+        ".read": true,
+        ".validate": "newData.isString() && newData.val().length <= 40"
+      },
+      "open": {
+        ".read": true,
+        "$vote": {
+          ".validate": "newData.isBoolean() && ($vote === 'v1' || $vote === 'v2' || $vote === 'v3' || $vote === 'v4')"
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
+    "votes": {
+      "$round": {
+        ".read": true,
+        "$vote": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && $round === root.child('state/round').val() && root.child('state/open').child($vote).val() === true",
+            ".validate": "newData.isString() && (newData.val() === 'stay' || newData.val() === 'leave')"
+          }
+        }
+      }
+    }
+  }
+}

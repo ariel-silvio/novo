@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenter · Would you stay?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/presenter.css">
+</head>
+<body>
+<header>
+  <b>Presenter</b>
+  <span id="conn" class="pill">connecting…</span>
+  <span id="adminState" class="pill">checking access…</span>
+  <span class="grow"></span>
+  <span id="timer" title="Click to reset">00:00</span>
+  <a id="deckLink" href="index.html" target="novo-deck">Open deck</a>
+</header>
+
+<form id="register" hidden>
+  <p>This browser can’t open or close votes yet. Enter the presenter key you saved in Firebase (one time per browser).</p>
+  <input id="key" autocomplete="off" placeholder="Presenter key" required>
+  <button>Unlock</button>
+  <span id="regMsg"></span>
+</form>
+
+<main>
+  <section class="notes">
+    <div class="nav">
+      <button id="prev">← Back</button>
+      <div><div id="pos">–</div><div id="title" class="title">Open the deck window to start</div></div>
+      <button id="next">Next →</button>
+    </div>
+    <p id="notes" class="notesText"></p>
+    <p class="upnext">Next: <span id="nextTitle">–</span></p>
+  </section>
+
+  <section class="votes">
+    <h2>Votes</h2>
+    <table>
+      <thead><tr><th></th><th>Stay</th><th>Leave</th><th>% stay</th><th></th></tr></thead>
+      <tbody id="voteRows"></tbody>
+    </table>
+    <p id="srcNow" class="muted"></p>
+
+    <label class="row"><input type="checkbox" id="auto"> Open and close votes with the slides</label>
+    <fieldset>
+      <legend>Results on screen</legend>
+      <label><input type="radio" name="src" value="auto"> Live, falling back to saved results if the connection drops</label>
+      <label><input type="radio" name="src" value="live"> Live only</label>
+      <label><input type="radio" name="src" value="recorded"> Recorded rehearsal results (data/recorded.json)</label>
+    </fieldset>
+
+    <div class="buttons">
+      <button id="reset" class="danger">Reset all votes</button>
+      <button id="download">Download results</button>
+    </div>
+    <p class="muted">Voting page: <a id="voteLink" target="_blank"></a></p>
+  </section>
+</main>
+<script type="module" src="js/presenter.js"></script>
+</body>
+</html>

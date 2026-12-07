@@ -1,0 +1,11 @@
+{
+  "label": "Example numbers, not a real run. Replace with a rehearsal export.",
+  "recordedAt": null,
+  "example": true,
+  "results": {
+    "v1": { "stay": 15, "leave": 5 },
+    "v2": { "stay": 11, "leave": 9 },
+    "v3": { "stay": 7, "leave": 13 },
+    "v4": { "stay": 14, "leave": 6 }
+  }
+}

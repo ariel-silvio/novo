@@ -1,0 +1,94 @@
+:root{--ink:#161B26;--paper:#F5F2EC;--card:#FDFCFA;--line:#D9D4CA;--muted:#4A5160;--muted-dark:#C9CED8;--amber:#E8913A;--blue:#3E6FD8;--blue-light:#8FB0F5}
+section{padding:128px;font-family:'Inter',Arial,sans-serif;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;gap:40px}
+section.dark{background:var(--ink);color:var(--paper)}
+section.accent{background:var(--amber);color:var(--ink)}
+h1{font-family:'Space Grotesk',Arial,sans-serif;font-size:112px;line-height:1.02;font-weight:700;margin:0;letter-spacing:-2px}
+h2{font-family:'Space Grotesk',Arial,sans-serif;font-size:72px;line-height:1.08;font-weight:700;margin:0;letter-spacing:-1px}
+h3{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;line-height:1.15;font-weight:600;margin:0}
+p{font-size:32px;line-height:1.4;margin:0;color:var(--muted)}
+.dark p{color:var(--muted-dark)}
+.accent p{color:var(--ink)}
+.eyebrow{font-family:'JetBrains Mono',Courier New,monospace;font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#B4621A;font-weight:600}
+.dark .eyebrow{color:var(--amber)}
+.accent .eyebrow{color:var(--ink)}
+.label{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--muted);font-family:'JetBrains Mono',Courier New,monospace}
+.dark .label{color:var(--muted-dark)}
+section.foot{padding:128px 128px 160px}
+.row{display:flex;gap:48px;align-items:stretch}
+.grow{flex:1}
+/* inbox */
+.mail{background:var(--card);border:2px solid var(--line);border-left:12px solid var(--amber);padding:48px 56px;display:flex;flex-direction:column;gap:24px}
+.mail .meta{font-family:'JetBrains Mono',Courier New,monospace;font-size:24px;color:var(--muted)}
+.mail .subject{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;font-weight:700;color:var(--ink);line-height:1.15}
+.mail .body{font-size:32px;color:var(--ink);line-height:1.4}
+.mail.offer{border-left-color:var(--blue)}
+.tag{font-family:'JetBrains Mono',Courier New,monospace;font-size:24px;color:var(--muted)}
+/* persona */
+.persona{background:var(--ink);color:var(--paper);padding:48px;display:flex;flex-direction:column;gap:20px;width:520px}
+.persona p{color:var(--muted-dark)}
+.persona .name{font-family:'Space Grotesk',Arial,sans-serif;font-size:72px;font-weight:700;color:var(--paper);line-height:1}
+/* poll */
+.poll{display:flex;flex-direction:column;gap:36px;width:1300px}
+.opt{display:flex;align-items:center;gap:32px}
+.opt .k{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;font-weight:700;width:220px;color:var(--paper)}
+.opt .bar{height:72px;background:var(--blue-light)}
+.opt.leave .bar{background:var(--amber)}
+.opt .v{font-family:'JetBrains Mono',Courier New,monospace;font-size:44px;color:var(--paper)}
+.big-q{font-family:'Space Grotesk',Arial,sans-serif;font-size:112px;font-weight:700;line-height:1.02;color:var(--paper)}
+/* numbers */
+.stat{display:flex;flex-direction:column;gap:12px;flex:1;border-top:4px solid var(--ink);padding-top:28px}
+.stat .n{font-family:'Space Grotesk',Arial,sans-serif;font-size:112px;font-weight:700;line-height:1;color:var(--ink)}
+.dark .stat{border-top-color:var(--amber)}
+.dark .stat .n{color:var(--paper)}
+/* cards */
+.card{background:var(--card);border:2px solid var(--line);padding:44px;display:flex;flex-direction:column;gap:20px;flex:1}
+.card .verdict{font-family:'JetBrains Mono',Courier New,monospace;font-size:32px;font-weight:600}
+.card .pass{color:#2F6B3A}
+.card .fail{color:#A23B1E}
+.card .mid{color:#8A5A00}
+.card.hl{border-top:12px solid var(--amber)}
+/* timeline compare */
+.tl{display:flex;flex-direction:column;gap:20px;flex:1}
+.step{display:flex;gap:24px;align-items:baseline;border-top:2px solid var(--line);padding-top:20px}
+.step .d{font-family:'JetBrains Mono',Courier New,monospace;font-size:24px;width:200px;color:var(--muted);flex:none}
+.step p{color:var(--ink)}
+.dark .step{border-top-color:#3A4152}
+.dark .step p{color:var(--paper)}
+.dark .step .d{color:var(--muted-dark)}
+.quote{font-family:'Space Grotesk',Arial,sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:var(--paper)}
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+.mail,.card,.stat,.persona{animation:rise .6s ease-out both}
+.r2{animation-delay:.2s}.r3{animation-delay:.4s}
+.opt .bar{transform-origin:left;animation:grow .9s ease-out both .3s}
+.fragment{opacity:0}
+.fragment.visible{opacity:1}
+/* parallel vote corner */
+.vote{position:absolute;top:36px;right:64px;z-index:5;display:flex;align-items:center;gap:20px;background:#161B26;padding:14px 28px;border:2px solid #E8913A;animation:rise .5s ease-out both .8s}
+.vote .dot{width:20px;height:20px;border-radius:50%;background:#E8913A;flex:none}
+.vote p{font-family:'JetBrains Mono',Courier New,monospace;font-size:24px;color:#F5F2EC;font-weight:600;line-height:1.2;white-space:nowrap}
+.vote .link{color:#E8913A;font-weight:400}
+.reveal{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;font-weight:600;color:#E8913A}
+
+/* ───────── Live deck additions (not in the mock-up) ───────── */
+html,body{margin:0;height:100%;background:#0B0E14;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+#stage>section{position:absolute;inset:0;box-sizing:border-box;width:1920px;height:1080px;display:none}
+#stage>section.active{display:flex}
+#stage>section>aside{display:none}
+/* vote badge, filled in by js/deck.js */
+.vote{top:24px;right:48px;padding:14px 24px 14px 14px;gap:22px;align-items:center}
+.vote .qr{width:132px;height:132px;background:#FDFCFA;padding:6px;box-sizing:border-box;flex:none}
+.vote .qr img,.vote .qr svg{width:100%;height:100%;display:block}
+.vote .vt{display:flex;flex-direction:column;gap:8px}
+.vote .head{display:flex;align-items:center;gap:14px}
+.vote .count{color:#C9CED8;font-weight:400}
+.vote.is-open .dot{animation:pulse 1.4s ease-in-out infinite}
+.vote.is-closed{border-color:#4A5160}
+.vote.is-closed .dot{background:#4A5160}
+@keyframes pulse{50%{opacity:.35}}
+.chart{flex:1;display:block}
+.chart .pt{transition:transform .6s ease}
+.src{font-size:24px}
+#hint{position:fixed;left:12px;bottom:10px;color:#4A5160;font:13px/1.4 'JetBrains Mono',monospace;transition:opacity 1s}
