@@ -25,6 +25,11 @@ for (const el of document.querySelectorAll('.vote[data-vote]')) {
     <p class="count">0 votes</p></div>`;
 }
 
+for (const el of document.querySelectorAll('.join')) {
+  el.querySelector('.qr').innerHTML = qr;
+  el.querySelector('.link').textContent = prettyLink(link);
+}
+
 // ── navigation ──
 function show(i, { broadcast = true } = {}) {
   i = Math.max(0, Math.min(slides.length - 1, i));

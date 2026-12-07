@@ -92,3 +92,11 @@ html,body{margin:0;height:100%;background:#0B0E14;overflow:hidden}
 .chart .pt{transition:transform .6s ease}
 .src{font-size:24px}
 #hint{position:fixed;left:12px;bottom:10px;color:#4A5160;font:13px/1.4 'JetBrains Mono',monospace;transition:opacity 1s}
+/* join panel on the cover */
+.join{position:absolute;right:128px;bottom:128px;display:flex;gap:32px;align-items:center;background:#1F2533;border:2px solid #E8913A;padding:24px 32px 24px 24px;width:auto}
+.join .qr{width:240px;height:240px;background:#FDFCFA;padding:10px;box-sizing:border-box;flex:none}
+.join .qr svg{width:100%;height:100%;display:block}
+.join .jt{display:flex;flex-direction:column;gap:12px;width:420px}
+.join .jh{font-family:'Space Grotesk',Arial,sans-serif;font-size:44px;font-weight:700;line-height:1.05;color:#F5F2EC}
+.join .link{font-family:'JetBrains Mono',Courier New,monospace;font-size:24px;color:#E8913A;word-break:break-all}
+.join p{font-size:24px}
