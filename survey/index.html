@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Group D survey: our recommendations</title>
+<meta name="description" content="A short survey for a student group preparing a business school case presentation on a pharma company's 2025 job cuts. Each member answers eleven quick questions on the cut, the office rule, leadership development, priorities, risks and tone. Answers are saved per person and the group tally appears after you submit. Clean blue and turquoise form, like a quiz or questionnaire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1430);--card:light-dark(#fff,#13204a);--ink:light-dark(#0b1430,#eef2fa);--muted:light-dark(#4a5677,#a9b4d0);--blue:#001965;--tq:#2dd4c4;--tqd:light-dark(#0a8f84,#2dd4c4);--line:light-dark(#d9e0ec,#2a3a6c);--sel:light-dark(#e3f8f6,#123d4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Sans",Inter,sans-serif;line-height:1.1;margin:0}
+header{background:var(--blue);color:#fff;padding:40px 16px 34px}
+.wrap{max-width:760px;margin:0 auto}
+header h1{font-size:clamp(30px,6vw,46px);font-weight:700}
+header p{margin:14px 0 0;color:#cfd8f0;max-width:62ch}
+header .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:14px;color:var(--tq)}
+main{padding:24px 16px 60px}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--tq);transition:width .2s}
+.prog span{font-size:13px;color:var(--muted)}
+section.part{margin-top:30px}
+section.part>h2{font-size:22px;color:var(--tqd);margin-bottom:4px}
+section.part>p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:12px 0}
+.q h3{font-size:18px;font-weight:700}
+.ctx{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--tq);border-radius:12px;padding:18px 20px;margin:4px 0 18px}.ctx h2{font-size:20px}.ctx ul{margin:10px 0;padding-left:20px}.ctx li{margin:6px 0;font-size:15px}.ctx p{margin:8px 0 0;font-size:15px}.q .hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts.scale{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opts label{display:flex;gap:10px;align-items:center;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px}
+.opts.scale label{justify-content:center;font-weight:600;font-size:17px}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts label:has(input:checked){border-color:var(--tqd);background:var(--sel);box-shadow:inset 0 0 0 1px var(--tqd)}
+.opts label:has(input:focus-visible){outline:3px solid var(--tq);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px;gap:12px}
+textarea,input[type=text]{width:100%;font:16px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+textarea{min-height:84px;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:3px solid var(--tq);outline-offset:1px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+button{font:600 16px Inter,sans-serif;min-height:46px;padding:0 22px;border-radius:10px;border:0;cursor:pointer;background:light-dark(#001965,#2dd4c4);color:light-dark(#fff,#001965)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+#status{font-size:14px;color:var(--muted)}
+#status.ok{color:var(--tqd);font-weight:600}#status.err{color:#d43d3d}
+.miss h3::after{content:" · please answer";color:#d43d3d;font-size:14px;font-weight:500}
+#results{display:none;margin-top:36px}
+#results h2{font-size:26px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.res h3{font-size:16px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 2.2em;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.row .b{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.row .b i{display:block;height:100%;background:var(--tq)}
+.row em{font-style:normal;text-align:end;font-weight:600}
+.txt{font-size:14px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.txt b{color:var(--tqd)}
+footer{border-top:1px solid var(--line);padding:18px 16px;font-size:13px;color:var(--muted);text-align:center}
+@media(max-width:480px){.opts.scale label{font-size:15px;padding:8px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>What does Group D think?</h1>
+<p>11 quick questions, about 5 minutes. Your answers decide our final recommendations and risks. There are no right answers.</p>
+<div class="meta"><span>Saves automatically</span><span>Group results show after you submit</span></div>
+</div></header>
+<main><div class="wrap">
+<section class="ctx"><h2>The dilemma, in three lines</h2>
+<p>Novo (the Ozempic and Wegovy company) grew 60% in staff in three years. Then growth slowed, and in Sept 2025 it cut about 9,000 jobs, ordered five office days and changed its top leaders, all within weeks. Seven months later it was hiring again.</p>
+<p><b>Was that smart speed, or a costly mistake? And what would you have done?</b> Your gut answer is enough. We present on Sat 19 Dec.</p>
+</section>
+<div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt">0 of 11 answered</span></div>
+<form id="f" novalidate></form>
+<div class="actions">
+<button type="button" id="submit">Submit my answers</button>
+<button type="button" class="ghost" id="copy">Copy my answers</button>
+<span id="status" role="status"></span>
+</div>
+<section id="results" aria-live="polite">
+<h2>Group answers so far</h2>
+<p id="rcount" style="color:var(--muted)"></p>
+<div id="rlist"></div>
+</section>
+</div></main>
+<footer><a href="../" style="color:inherit">Group D deck</a> · Student case analysis, IE EMBA · Group D · Not affiliated with Novo Nordisk<br>Answers are visible to anyone with this link, by first name.</footer>
+<script type="module">
+{
+const P=[
+ {t:"About you",d:"So we can tell answers apart.",qs:[
+  {id:"who",type:"pick",q:"Who are you?",o:["Amjad","Ariel","Nacho","Qhakazile","Rebecca","Saja"]}
+ ]},
+ {t:"The cut",d:"Novo cut about 9,000 roles in Sept 2025, then resumed selective hiring about seven months later.",qs:[
+  {id:"justified",type:"scale",h:"Saved about DKK 8bn a year. A year later, 13,000 fewer staff.",q:"Was the decision to cut about 9,000 roles justified?",l:["Not at all","Fully justified"]},
+  {id:"mistake",type:"pick",h:"The one that hurt most.",q:"What was the biggest problem in how it was done?",o:["Many staff heard it in the news first","The cut and the office rule came in the same week","No plan to keep critical people","Top leaders changed at the same time","Hiring again soon after","It was handled well enough"]},
+  {id:"tell",type:"pick",q:"When should affected staff hear the news?",h:"By law, the market must hear big news fast.",o:["Before the market, even if that is legally tricky","In the same hour as the market","Market first is fine if managers are briefed"]}
+ ]},
+ {t:"Back to the office",d:"Five office days became the default from Jan 2026, with individual exceptions.",qs:[
+  {id:"office",type:"pick",h:"Research: hybrid work cut quitting by a third.",q:"How hard should Novo push the office rule?",o:["Keep five days for everyone","Five days by default, with clear published exceptions","Office days set by role","Mostly hybrid, two or three days"]},
+  {id:"decide",type:"pick",h:"In practice, the rule soon loosened.",q:"Who should decide office days?",o:["Head office, one rule for all","Each site","Each team with its manager","Each person"]}
+ ]},
+ {t:"Leaders",d:"The top team changed in the same months as the cut.",qs:[
+  {id:"central",type:"scale",h:"One standard everywhere, or each site its own way?",q:"The leadership programme should be run…",l:["Fully central","Fully local by site"]},
+  {id:"ai",type:"pick",h:"Novo partnered with OpenAI in 2026. AI was not the stated cause of the cuts.",q:"What role should AI play in developing leaders?",o:["Not needed in our recommendation","An optional tool","Core practice for every leader","The headline of our recommendation"]}
+ ]},
+ {t:"Priorities, risks and tone",d:"Draft recommendations: (1) plan the cut and the rebuild as one, (2) office rules by role, (3) central what, local how for leaders.",qs:[
+  {id:"top",type:"pick",h:"If we could only fix one thing.",q:"Which recommendation matters most?",o:["1 · Plan the cut and the rebuild as one","2 · Office rules by role","3 · Central what, local how for leaders","All three equally"]},
+  {id:"risk",type:"pick",h:"The professor grades the risks heavily.",q:"Which risk of our recommendations worries you most?",o:["Slower decisions","Uneven treatment between sites","The market hears first anyway","Looks unfair, like a hidden cut list","Key scientists leave anyway","Costs more than it saves"]},
+  {id:"tone",type:"pick",h:"How hard do we judge Novo in class?",q:"What tone should our recommendation take?",o:["Critical: Novo got it wrong","Balanced: right call, wrong execution","Supportive: right call, small fixes"]},
+  {id:"missing",type:"text",opt:1,q:"Is a recommendation or risk missing? (optional)",ph:"e.g. support for the managers who had to deliver the news"},
+  {id:"line",type:"text",opt:1,q:"One sentence you'd want in our final recommendation (optional)",ph:"Write it the way you'd say it in class"}
+ ]}
+];
+const Q=P.flatMap(p=>p.qs), REQ=Q.filter(q=>q.type!=="text"&&q.id!=="who").length+1;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f=document.getElementById("f"), st=document.getElementById("status");
+function opts(q){
+ if(q.type==="text")return `<textarea id="${q.id}" name="${q.id}" placeholder="${esc(q.ph)}"></textarea>`;
+ if(q.type==="scale")return `<div class="opts scale" role="radiogroup">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="${q.id}" value="${n}">${n}</label>`).join("")}</div><div class="ends"><span>1 · ${esc(q.l[0])}</span><span>5 · ${esc(q.l[1])}</span></div>`;
+ return `<div class="opts" role="radiogroup">${q.o.map(o=>`<label><input type="radio" name="${q.id}" value="${esc(o)}">${esc(o)}</label>`).join("")}</div>`;
+}
+f.innerHTML=P.map(p=>`<section class="part"><h2>${esc(p.t)}</h2><p>${esc(p.d)}</p>${p.qs.map(q=>`<div class="q" id="q-${q.id}"><h3>${esc(q.q)}</h3>${q.h?`<p class="hint">${esc(q.h)}</p>`:""}${opts(q)}</div>`).join("")}</section>`).join("");
+function read(){const a={};for(const q of Q){if(q.type==="text"){const v=f.elements[q.id].value.trim();if(v)a[q.id]=v}else{const c=f.querySelector(`input[name="${q.id}"]:checked`);if(c)a[q.id]=q.type==="scale"?+c.value:c.value}}return a}
+function fill(a){for(const q of Q){const v=a[q.id];if(v==null)continue;if(q.type==="text")f.elements[q.id].value=v;else{for(const i of f.querySelectorAll(`input[name="${q.id}"]`))i.checked=String(i.value)===String(v)}}prog()}
+function prog(){const a=read(),n=Q.filter(q=>q.type!=="text"&&a[q.id]!=null).length;document.getElementById("pbar").style.width=(n/REQ*100)+"%";document.getElementById("ptxt").textContent=`${n} of ${REQ} answered`}
+const KEY="groupd-survey-draft";
+function draft(){try{localStorage.setItem(KEY,JSON.stringify(read()))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d)fill(d)}catch(e){}
+f.addEventListener("change",()=>{prog();draft();for(const el of f.querySelectorAll(".miss"))if(read()[el.id.slice(2)]!=null)el.classList.remove("miss")});
+f.addEventListener("input",draft);
+f.addEventListener("submit",e=>e.preventDefault());
+function say(t,c){st.textContent=t;st.className=c||""}
+function text(a){return Q.map(q=>`${q.q}\n  ${a[q.id]??"(no answer)"}`).join("\n")}
+document.getElementById("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText("Group D survey\n\n"+text(read()));say("Copied. You can paste it into the group chat.","ok")}catch(e){say("Copy was blocked here. Select the page text instead.","err")}});
+let fb=null,db=null,uid=null,unsub=null,timer=null,submitted=false;
+function render(docs){
+ const R=document.getElementById("results");R.style.display="block";
+ document.getElementById("rcount").textContent=`${docs.length} of 6 have submitted.`;
+ document.getElementById("rlist").innerHTML=Q.filter(q=>q.id!=="who").map(q=>{
+  const vals=docs.map(d=>d.a&&d.a[q.id]).filter(v=>v!=null);
+  if(q.type==="text"){return `<div class="res"><h3>${esc(q.q)}</h3>${vals.length?docs.filter(d=>d.a&&d.a[q.id]).map(d=>`<div class="txt"><b>${esc(d.who||"Someone")}:</b> ${esc(d.a[q.id])}</div>`).join(""):`<div class="txt">No answers yet.</div>`}</div>`}
+  const keys=q.type==="scale"?[1,2,3,4,5]:q.o;
+  const avg=q.type==="scale"&&vals.length?` · average ${(vals.reduce((s,v)=>s+v,0)/vals.length).toFixed(1)}`:"";
+  return `<div class="res"><h3>${esc(q.q)}${avg}</h3>${keys.map(k=>{const n=vals.filter(v=>String(v)===String(k)).length,w=docs.length?n/docs.length*100:0;return `<div class="row"><span>${esc(q.type==="scale"?(k===1?"1 · "+q.l[0]:k===5?"5 · "+q.l[1]:k):k)}</span><span class="b"><i style="width:${w}%"></i></span><em>${n}</em></div>`}).join("")}</div>`}).join("");
+}
+function watch(){if(!db||unsub)return;unsub=fb.onValue(fb.ref(db,"survey/responses"),s=>render(Object.values(s.val()||{}).filter(d=>d&&d.done)),()=>{})}
+async function save(final){
+ const a=read();if(!db||!uid||!a.who)return false;
+ await fb.set(fb.ref(db,"survey/responses/"+uid),{who:a.who,a,at:Date.now(),...(final||submitted?{done:true}:{})});
+ return true;
+}
+function autosave(){clearTimeout(timer);timer=setTimeout(async()=>{try{if(await save())say(submitted?"Saved. Changes save automatically.":"Draft saved automatically.","ok")}catch(e){}},800)}
+f.addEventListener("change",autosave);f.addEventListener("input",autosave);
+document.getElementById("submit").addEventListener("click",async()=>{
+ const a=read();let miss=null;
+ for(const q of Q){const el=document.getElementById("q-"+q.id);if(q.type!=="text"&&a[q.id]==null){el.classList.add("miss");miss=miss||el}else el.classList.remove("miss")}
+ if(miss){say("A few questions still need an answer.","err");miss.scrollIntoView({behavior:"smooth",block:"center"});return}
+ if(!db||!uid){say("Couldn't reach the group store. Please press Copy my answers and paste them in the group chat.","err");draft();return}
+ clearTimeout(timer);say("Saving…");
+ try{submitted=true;await save(true);say("Thank you! Your answers are in. You can still change them here.","ok");watch()}
+ catch(e){submitted=false;say("Couldn't save. Please press Copy my answers and paste them in the group chat.","err")}
+});
+(async()=>{
+ try{
+  fb=await import("../vendor/firebase.js");
+  const {firebaseConfig}=await import("../js/config.js");
+  const emu=new URLSearchParams(location.search).get("emulator");
+  const cfg=emu?{apiKey:"demo-key",projectId:"demo-novo",databaseURL:`http://${emu.split(",")[0]}/?ns=demo-novo`}:firebaseConfig;
+  const app=fb.initializeApp(cfg),auth=fb.getAuth(app);db=fb.getDatabase(app);
+  if(emu){const[d,au]=emu.split(",");const[h,p]=d.split(":");fb.connectDatabaseEmulator(db,h,+p);if(au)fb.connectAuthEmulator(auth,"http://"+au,{disableWarnings:true})}
+  const u=await new Promise((res,rej)=>{const stop=fb.onAuthStateChanged(auth,x=>{if(x){stop();res(x)}});fb.signInAnonymously(auth).catch(rej)});
+  uid=u.uid;
+  const mine=(await fb.get(fb.ref(db,"survey/responses/"+uid))).val();
+  if(mine){fill(mine.a||{});if(mine.done){submitted=true;watch();say("Your answers are loaded. Changes save automatically.","ok")}}
+ }catch(e){db=null;console.warn("survey store unavailable",e)}
+})();
+prog();
+}
+</script>
+</body>
+</html>

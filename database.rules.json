@@ -36,6 +36,23 @@
           }
         }
       }
+    },
+    "survey": {
+      "responses": {
+        ".read": true,
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['who','a','at']) && newData.child('who').isString() && newData.child('who').val().length <= 40 && newData.child('at').isNumber()",
+          "a": {
+            "$q": {
+              ".validate": "($q.length <= 20) && ((newData.isString() && newData.val().length <= 1000) || newData.isNumber())"
+            }
+          },
+          "$other": {
+            ".validate": "$other === 'who' || $other === 'at' || ($other === 'done' && newData.isBoolean())"
+          }
+        }
+      }
     }
   }
 }

@@ -62,6 +62,16 @@ Open `presenter.html` on the laptop that will present, enter the presenter key o
 
 Free plan limit: 100 phones connected at the same time. Enough for the cohort.
 
+## Group survey
+
+`survey/` is a short survey for the six group members (Amjad, Ariel, Nacho, Qhakazile, Rebecca, Saja) on the decisions behind our recommendations and risks: `https://ariel-silvio.github.io/novo/survey/`.
+
+- Answers save automatically to the same Firebase database, under `survey/responses/<uid>`, one entry per browser (anonymous sign-in). Coming back on the same device loads and updates the same entry.
+- The group tally appears only after someone submits, so nobody is swayed before answering.
+- Anyone with the link can read the answers. The rules only let each browser write its own entry.
+- If saving fails, **Copy my answers** copies the answers as text to paste in the group chat.
+- It needs the updated `database.rules.json` published (Realtime Database → Rules) and Anonymous sign-in enabled (step 5 above).
+
 ## Rehearsal checklist
 
 - [ ] Open the deck and presenter window; status shows **connected** and **can control votes**.
