@@ -63,7 +63,7 @@ footer{border-top:1px solid var(--line);padding:18px 16px;font-size:13px;color:v
 <body>
 <header><div class="wrap">
 <h1>What does Group D think?</h1>
-<p>11 quick questions, about 5 minutes. Your answers decide our final recommendations and risks. There are no right answers.</p>
+<p>14 quick questions, about 6 minutes. Your answers decide our final recommendations and risks. There are no right answers.</p>
 <div class="meta"><span>Saves automatically</span><span>Group results show after you submit</span></div>
 </div></header>
 <main><div class="wrap">
@@ -71,7 +71,7 @@ footer{border-top:1px solid var(--line);padding:18px 16px;font-size:13px;color:v
 <p>Novo (the Ozempic and Wegovy company) grew 60% in staff in three years. Then growth slowed, and in Sept 2025 it cut about 9,000 jobs, ordered five office days and changed its top leaders, all within weeks. Seven months later it was hiring again.</p>
 <p><b>Was that smart speed, or a costly mistake? And what would you have done?</b> Your gut answer is enough. We present on Sat 19 Dec.</p>
 </section>
-<div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt">0 of 11 answered</span></div>
+<div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt">0 of 14 answered</span></div>
 <form id="f" novalidate></form>
 <div class="actions">
 <button type="button" id="submit">Submit my answers</button>
@@ -103,6 +103,11 @@ const P=[
  {t:"Leaders",d:"The top team changed in the same months as the cut.",qs:[
   {id:"central",type:"scale",h:"One standard everywhere, or each site its own way?",q:"The leadership programme should be run…",l:["Fully central","Fully local by site"]},
   {id:"ai",type:"pick",h:"Novo partnered with OpenAI in 2026. AI was not the stated cause of the cuts.",q:"What role should AI play in developing leaders?",o:["Not needed in our recommendation","An optional tool","Core practice for every leader","The headline of our recommendation"]}
+ ]},
+ {t:"AI",d:"Novo is investing in AI, but it did not name AI as a reason for the cut.",qs:[
+  {id:"aiTalk",type:"pick",q:"How big should AI be in our talk?",h:"For Novo it ran in parallel, not as the cause.",o:["Leave it out","One line, as a parallel thread","Part of one recommendation","A main theme"]},
+  {id:"aiUse",type:"pick",q:"Where could AI help Novo's people most?",h:"Think of the people who stayed after the cut.",o:["Practice and coaching for leaders","Hiring and HR admin","Planning which skills to keep","Nowhere yet, rebuild trust first"]},
+  {id:"aiTrust",type:"scale",q:"Would more AI at work right after a big cut build trust or hurt it?",h:"Staff may read AI training as a sign of more cuts.",l:["Hurts trust","Builds trust"]}
  ]},
  {t:"Priorities, risks and tone",d:"Draft recommendations: (1) plan the cut and the rebuild as one, (2) office rules by role, (3) central what, local how for leaders.",qs:[
   {id:"top",type:"pick",h:"If we could only fix one thing.",q:"Which recommendation matters most?",o:["1 · Plan the cut and the rebuild as one","2 · Office rules by role","3 · Central what, local how for leaders","All three equally"]},
