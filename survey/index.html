@@ -27,7 +27,7 @@ section.part>h2{font-size:22px;color:var(--tqd);margin-bottom:4px}
 section.part>p{margin:0 0 12px;color:var(--muted);font-size:15px}
 .q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:12px 0}
 .q h3{font-size:18px;font-weight:700}
-.q .hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.ctx{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--tq);border-radius:12px;padding:18px 20px;margin:4px 0 18px}.ctx h2{font-size:20px}.ctx ul{margin:10px 0;padding-left:20px}.ctx li{margin:6px 0;font-size:15px}.ctx p{margin:8px 0 0;font-size:15px}.q .hint{color:var(--muted);font-size:14px;margin:6px 0 0}
 .opts{display:grid;gap:8px;margin-top:12px}
 .opts.scale{grid-template-columns:repeat(5,minmax(0,1fr))}
 .opts label{display:flex;gap:10px;align-items:center;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px}
@@ -63,10 +63,14 @@ footer{border-top:1px solid var(--line);padding:18px 16px;font-size:13px;color:v
 <body>
 <header><div class="wrap">
 <h1>What does Group D think?</h1>
-<p>Eleven quick questions plus two optional ones, about 5 minutes. Your answers shape our final recommendations and risks for the Novo case, so they reflect the group's view and not only a first draft. There are no right answers.</p>
-<div class="meta"><span>Answer on your own first</span><span>Saves automatically as you go</span><span>Come back on the same device to change answers</span><span>Group results show after you submit</span></div>
+<p>11 quick questions, about 5 minutes. Your answers decide our final recommendations and risks. There are no right answers.</p>
+<div class="meta"><span>Saves automatically</span><span>Group results show after you submit</span></div>
 </div></header>
 <main><div class="wrap">
+<section class="ctx"><h2>The dilemma, in three lines</h2>
+<p>Novo (the Ozempic and Wegovy company) grew 60% in staff in three years. Then growth slowed, and in Sept 2025 it cut about 9,000 jobs, ordered five office days and changed its top leaders, all within weeks. Seven months later it was hiring again.</p>
+<p><b>Was that smart speed, or a costly mistake? And what would you have done?</b> Your gut answer is enough. We present on Sat 19 Dec.</p>
+</section>
 <div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt">0 of 11 answered</span></div>
 <form id="f" novalidate></form>
 <div class="actions">
@@ -88,22 +92,22 @@ const P=[
   {id:"who",type:"pick",q:"Who are you?",o:["Amjad","Ariel","Nacho","Qhakazile","Rebecca","Saja"]}
  ]},
  {t:"The cut",d:"Novo cut about 9,000 roles in Sept 2025, then resumed selective hiring about seven months later.",qs:[
-  {id:"justified",type:"scale",q:"Was the decision to cut about 9,000 roles justified?",l:["Not at all","Fully justified"]},
-  {id:"mistake",type:"pick",q:"What was the biggest problem in how it was done?",o:["Many staff heard it in the news first","The cut and the office rule came in the same week","No plan to keep critical people","Top leaders changed at the same time","Hiring again soon after","It was handled well enough"]},
-  {id:"tell",type:"pick",q:"When should affected staff hear the news?",h:"A listed company must publish price-sensitive news fast.",o:["Before the market, even if that is legally tricky","In the same hour as the market","Market first is fine if managers are briefed"]}
+  {id:"justified",type:"scale",h:"Saved about DKK 8bn a year. A year later, 13,000 fewer staff.",q:"Was the decision to cut about 9,000 roles justified?",l:["Not at all","Fully justified"]},
+  {id:"mistake",type:"pick",h:"The one that hurt most.",q:"What was the biggest problem in how it was done?",o:["Many staff heard it in the news first","The cut and the office rule came in the same week","No plan to keep critical people","Top leaders changed at the same time","Hiring again soon after","It was handled well enough"]},
+  {id:"tell",type:"pick",q:"When should affected staff hear the news?",h:"By law, the market must hear big news fast.",o:["Before the market, even if that is legally tricky","In the same hour as the market","Market first is fine if managers are briefed"]}
  ]},
  {t:"Back to the office",d:"Five office days became the default from Jan 2026, with individual exceptions.",qs:[
-  {id:"office",type:"pick",q:"How hard should Novo push the office rule?",o:["Keep five days for everyone","Five days by default, with clear published exceptions","Office days set by role","Mostly hybrid, two or three days"]},
-  {id:"decide",type:"pick",q:"Who should decide office days?",o:["Head office, one rule for all","Each site","Each team with its manager","Each person"]}
+  {id:"office",type:"pick",h:"Research: hybrid work cut quitting by a third.",q:"How hard should Novo push the office rule?",o:["Keep five days for everyone","Five days by default, with clear published exceptions","Office days set by role","Mostly hybrid, two or three days"]},
+  {id:"decide",type:"pick",h:"In practice, the rule soon loosened.",q:"Who should decide office days?",o:["Head office, one rule for all","Each site","Each team with its manager","Each person"]}
  ]},
  {t:"Leaders",d:"The top team changed in the same months as the cut.",qs:[
-  {id:"central",type:"scale",q:"The leadership programme should be run…",l:["Fully central","Fully local by site"]},
-  {id:"ai",type:"pick",q:"What role should AI play in developing leaders?",o:["Not needed in our recommendation","An optional tool","Core practice for every leader","The headline of our recommendation"]}
+  {id:"central",type:"scale",h:"One standard everywhere, or each site its own way?",q:"The leadership programme should be run…",l:["Fully central","Fully local by site"]},
+  {id:"ai",type:"pick",h:"Novo partnered with OpenAI in 2026. AI was not the stated cause of the cuts.",q:"What role should AI play in developing leaders?",o:["Not needed in our recommendation","An optional tool","Core practice for every leader","The headline of our recommendation"]}
  ]},
  {t:"Priorities, risks and tone",d:"Draft recommendations: (1) plan the cut and the rebuild as one, (2) office rules by role, (3) central what, local how for leaders.",qs:[
-  {id:"top",type:"pick",q:"Which recommendation matters most?",o:["1 · Plan the cut and the rebuild as one","2 · Office rules by role","3 · Central what, local how for leaders","All three equally"]},
-  {id:"risk",type:"pick",q:"Which risk of our recommendations worries you most?",o:["Slower decisions","Uneven treatment between sites","The market hears first anyway","Looks unfair, like a hidden cut list","Key scientists leave anyway","Costs more than it saves"]},
-  {id:"tone",type:"pick",q:"What tone should our recommendation take?",o:["Critical: Novo got it wrong","Balanced: right call, wrong execution","Supportive: right call, small fixes"]},
+  {id:"top",type:"pick",h:"If we could only fix one thing.",q:"Which recommendation matters most?",o:["1 · Plan the cut and the rebuild as one","2 · Office rules by role","3 · Central what, local how for leaders","All three equally"]},
+  {id:"risk",type:"pick",h:"The professor grades the risks heavily.",q:"Which risk of our recommendations worries you most?",o:["Slower decisions","Uneven treatment between sites","The market hears first anyway","Looks unfair, like a hidden cut list","Key scientists leave anyway","Costs more than it saves"]},
+  {id:"tone",type:"pick",h:"How hard do we judge Novo in class?",q:"What tone should our recommendation take?",o:["Critical: Novo got it wrong","Balanced: right call, wrong execution","Supportive: right call, small fixes"]},
   {id:"missing",type:"text",opt:1,q:"Is a recommendation or risk missing? (optional)",ph:"e.g. support for the managers who had to deliver the news"},
   {id:"line",type:"text",opt:1,q:"One sentence you'd want in our final recommendation (optional)",ph:"Write it the way you'd say it in class"}
  ]}
