@@ -80,7 +80,7 @@ for (const r of document.querySelectorAll('input[name=src]')) {
 // ── links ──
 const q = backendKind() === 'local' ? '?backend=local' : '';
 const base = new URL('.', location.href).href;
-const links = { lScreen: base + q, lSpeaker: base + 'speaker.html' + q, lVote: votePageUrl() + q };
+const links = { lScreen: base + 'screen.html' + q, lSpeaker: base + 'speaker.html' + q, lVote: votePageUrl() + q };
 for (const [id, url] of Object.entries(links)) { $(id).href = url; $(id).textContent = url.replace(/^https?:\/\//, ''); }
 $('chatText').textContent = `Vote on Mette's choices here (phone or computer), and keep the page open: ${links.lVote}`;
 document.querySelectorAll('[data-copy]').forEach((b) => {

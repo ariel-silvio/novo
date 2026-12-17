@@ -1,4 +1,4 @@
-// Which slide is showing, shared by the screen (index.html), the speaker view
+// Which slide is showing, shared by the screen (screen.html), the speaker view
 // and the control panel, on any number of computers.
 //
 // The slide lives in Firebase (state/slide), so a speaker in one city moves
@@ -18,9 +18,9 @@ function headline(s) {
   return h.textContent.replace(/\s+/g, ' ').trim();
 }
 
-// Slide list read from index.html: id, title, who opens/closes which vote.
+// Slide list read from screen.html: id, title, who opens/closes which vote.
 export async function loadSlides(base = '') {
-  const html = await (await fetch(base + 'index.html')).text();
+  const html = await (await fetch(base + 'screen.html')).text();
   const doc = new DOMParser().parseFromString(html, 'text/html');
   return [...doc.querySelectorAll('#stage > section')].map((s, i) => ({
     n: i + 1, id: s.id, el: s,

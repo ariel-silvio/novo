@@ -30,10 +30,10 @@ await spk.goto(BASE + 'speaker.html' + EMU);
 await spk.waitForFunction(() => document.querySelector('#sync').textContent.includes('controls'), null, { timeout: 15000 });
 assert(true, 'speaker view can control the screen');
 
-// Saja's laptop: the screen, never unlocked.
+// The sharing laptop: the screen, never unlocked.
 const sc = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
 const screen = await sc.newPage(); watch(screen, 'screen');
-await screen.goto(BASE + 'index.html' + EMU);
+await screen.goto(BASE + 'screen.html' + EMU);
 await screen.waitForTimeout(2500);
 const onScreen = () => screen.evaluate(() => [...document.querySelectorAll('#stage>section')].findIndex((s) => s.classList.contains('active')) + 1);
 

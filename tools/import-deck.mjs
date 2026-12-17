@@ -5,7 +5,7 @@
 // deck-src/ holds what the Slides artifact is made of: deck.json (slide order),
 // deck.css and slides/<id>.html. The script writes:
 //   - css/slides.css  (deck.css, unchanged)
-//   - index.html      (the slides, between the SLIDES markers)
+//   - screen.html     (the slides, between the SLIDES markers)
 // and on the way:
 //   - points /_blob/<id> pictures at img/ (tools/blobs.json; a new picture
 //     needs a line there and its file in img/)
@@ -77,10 +77,10 @@ const out = deck.order.map((id) => {
   return h;
 }).join('\n\n');
 
-const indexPath = join(root, 'index.html');
+const indexPath = join(root, 'screen.html');
 const page = readFileSync(indexPath, 'utf8');
 const a = '<!-- SLIDES:START -->', b = '<!-- SLIDES:END -->';
-if (!page.includes(a) || !page.includes(b)) throw new Error('index.html has no SLIDES markers');
+if (!page.includes(a) || !page.includes(b)) throw new Error('screen.html has no SLIDES markers');
 writeFileSync(indexPath, page.slice(0, page.indexOf(a) + a.length) + '\n' + out + '\n' + page.slice(page.indexOf(b)));
-console.log(`${deck.order.length} slides written to index.html`);
+console.log(`${deck.order.length} slides written to screen.html`);
 if (missing.size) { console.warn('! pictures without a file:', [...missing].join(', ')); process.exitCode = 1; }

@@ -1,4 +1,4 @@
-// Shared between the deck (index.html) and the presenter window (presenter.html).
+// Shared between the deck (screen.html) and the presenter window (presenter.html).
 import { voteLink } from './config.js';
 import { total } from './votes.js';
 import qrcode from '../vendor/qrcode.js';
