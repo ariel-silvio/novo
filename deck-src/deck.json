@@ -1,0 +1,67 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-16T00:48:54Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Group D · Grow, Cut, Rebuild (full deck)",
+ "order": [
+  "g1-cover",
+  "g2-summary",
+  "g3-who",
+  "g4-hiring",
+  "g5-market",
+  "t1-cut",
+  "t2-office",
+  "t3-leaders",
+  "cost",
+  "module9",
+  "research",
+  "r1-next",
+  "r2-recs",
+  "r3-risks",
+  "r4-kpis",
+  "r5-close"
+ ],
+ "cover": "g1-cover",
+ "sections": {
+  "s1": {
+   "description": "Part 1, Grow (Amjad, 0:00–4:15): cover, executive summary, who Novo is, the hiring wave, the market turns.",
+   "start": "g1-cover"
+  },
+  "s2": {
+   "description": "Part 2, Cut (Ariel, 4:15–9:15): three tensions, what it cost, the fair layoff test and the research.",
+   "start": "t1-cut"
+  },
+  "s3": {
+   "description": "Part 3, Rebuild (Rebecca, 9:15–15:00): what happened next, recommendations, risks, how we’d know it works, and the close.",
+   "start": "r1-next"
+  }
+ },
+ "faces": {
+  "dm-sans": {
+   "family": "DM Sans",
+   "href": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&display=swap"
+  },
+  "inter": {
+   "family": "Inter",
+   "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Boom, Cut, Rebuild brand kit",
+   "namespace": "bcr",
+   "artifact": "https://claude.ai/artifact/EskhFPjHxxi8SixgsWFZBJ",
+   "version": "1797085163-fcc5",
+   "copiedAt": "2026-12-15T23:32:04Z"
+  }
+ ]
+}

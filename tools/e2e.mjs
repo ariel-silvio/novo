@@ -1,127 +1,94 @@
+// End-to-end test against the Firebase emulator (see README).
+// Three "computers" (browser contexts): a speaker who unlocks and drives,
+// the screen (not unlocked) that follows, and voters on phones and laptops.
 import { chromium, devices } from 'playwright';
-const BASE = 'http://127.0.0.1:8080/';
+const BASE = process.env.BASE || 'http://127.0.0.1:8080/';
 const EMU = '?emulator=127.0.0.1:9000,127.0.0.1:9099';
 const out = process.env.SHOTS || '/tmp/';
 const browser = await chromium.launch();
 const log = (...a) => console.log('•', ...a);
 const assert = (c, m) => { if (!c) { console.log('FAIL', m); process.exitCode = 1; } else log('ok', m); };
-
-const admin = await browser.newContext({ viewport: { width: 1600, height: 900 } });
 const errs = [];
-const pres = await admin.newPage(); pres.on('pageerror', (e) => errs.push('pres ' + e.message));
-pres.on('dialog', (d) => { errs.push('dialog ' + d.message()); d.dismiss(); });
-await pres.goto(BASE + 'presenter.html' + EMU);
-await pres.waitForSelector('#adminState.bad', { timeout: 15000 });
-assert(true, 'presenter starts view only');
-await pres.fill('#key', 'wrong'); await pres.click('#register button');
-await pres.waitForFunction(() => document.querySelector('#regMsg').textContent.includes('not accepted'));
+const watch = (p, n) => { p.on('pageerror', (e) => errs.push(n + ' ' + e.message)); p.on('dialog', (d) => { errs.push('dialog ' + d.message()); d.dismiss(); }); };
+
+// Speaker laptop: control panel to unlock, speaker view to drive.
+const sp = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const ctl = await sp.newPage(); watch(ctl, 'control');
+await ctl.goto(BASE + 'control.html' + EMU);
+await ctl.waitForSelector('#adminState.bad', { timeout: 20000 });
+assert(true, 'control panel starts view only');
+await ctl.fill('#key', 'wrong'); await ctl.click('#register button');
+await ctl.waitForFunction(() => document.querySelector('#regMsg').textContent.includes('not accepted'));
 assert(true, 'wrong key rejected');
-await pres.fill('#key', 'testkey123'); await pres.click('#register button');
-await pres.waitForSelector('#adminState.ok', { timeout: 10000 });
+await ctl.fill('#key', 'testkey123'); await ctl.click('#register button');
+await ctl.waitForSelector('#adminState.ok', { timeout: 10000 });
 assert(true, 'right key unlocks');
+await ctl.click('#reset'); await ctl.click('#reset');
+await ctl.waitForTimeout(500);
+const spk = await sp.newPage(); watch(spk, 'speaker');
+await spk.goto(BASE + 'speaker.html' + EMU);
+await spk.waitForFunction(() => document.querySelector('#sync').textContent.includes('controls'), null, { timeout: 15000 });
+assert(true, 'speaker view can control the screen');
 
-const deck = await admin.newPage(); deck.on('pageerror', (e) => errs.push('deck ' + e.message));
-await deck.setViewportSize({ width: 1920, height: 1080 });
-await deck.goto(BASE + 'index.html' + EMU + '#1');
-await deck.waitForTimeout(3000);
-await pres.waitForFunction(() => document.querySelector('#title').textContent.length > 0 && !document.querySelector('#title').textContent.includes('Open the deck'));
-assert(true, 'presenter follows deck');
+// Saja's laptop: the screen, never unlocked.
+const sc = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+const screen = await sc.newPage(); watch(screen, 'screen');
+await screen.goto(BASE + 'index.html' + EMU);
+await screen.waitForTimeout(2500);
+const onScreen = () => screen.evaluate(() => [...document.querySelectorAll('#stage>section')].findIndex((s) => s.classList.contains('active')) + 1);
 
-const go = async (n) => { for (let i = 0; i < n; i++) { await pres.click('#next'); await deck.waitForTimeout(250); } };
+// A non-unlocked browser cannot move the slide for everyone.
+const denied = await screen.evaluate(async () => {
+  const { createBackend } = await import('./js/backend.js');
+  const b = await createBackend();
+  try { await b.showSlide(9, {}); return false; } catch { return true; }
+});
+assert(denied, 'a browser without the key cannot move the shared slide');
+
+await spk.click('#dots button[data-i="0"]'); await screen.waitForTimeout(800);
+for (let i = 0; i < 5; i++) { await spk.click('#nextBtn'); await spk.waitForTimeout(300); }
+await screen.waitForTimeout(1200);
+assert(await onScreen() === 6, 'screen on another computer follows the speaker to slide 6');
+
 const voters = [];
-for (let i = 0; i < 5; i++) {
-  const ctx = await browser.newContext({ ...devices['iPhone 13'] });
-  const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push('voter ' + e.message));
+for (let i = 0; i < 4; i++) {
+  const ctx = await browser.newContext(i < 3 ? { ...devices['iPhone 13'] } : { viewport: { width: 1280, height: 800 } });
+  const p = await ctx.newPage(); watch(p, 'voter' + i);
   await p.goto(BASE + 'v/' + EMU);
   voters.push(p);
 }
-await voters[0].waitForSelector('.status');
-await voters[0].screenshot({ path: out + 'phone-waiting.png' });
+await voters[0].waitForSelector('button.stay', { timeout: 15000 });
+assert(true, 'vote 1 opened with slide 6');
+await voters[0].screenshot({ path: out + 'phone-vote1.png' });
+const vote = async (picks) => { for (let i = 0; i < picks.length; i++) { await voters[i].waitForSelector('button.' + picks[i]); await voters[i].click('button.' + picks[i]); await voters[i].waitForSelector('.msg.ok'); } };
+await vote(['stay', 'stay', 'stay', 'leave']);
+await screen.waitForTimeout(800);
+const badge = await screen.textContent('section.active .mvote .qt2 span');
+assert(badge.includes('4 VOTES'), 'screen badge counts 4 votes: ' + badge);
 
-const plan = { v1: 'SSSSL', v2: 'SSSLL', v3: 'SLLLL', v4: 'SSSSL' };
-const castAll = async (vid) => {
-  for (let i = 0; i < 5; i++) {
-    const p = voters[i];
-    await p.waitForSelector(`.vote[data-id=${vid}] button.stay`, { timeout: 10000 });
-    await p.click(`.vote[data-id=${vid}] button.${plan[vid][i] === 'S' ? 'stay' : 'leave'}`);
-    await p.waitForFunction((v) => document.querySelector(`.vote[data-id=${v}] .msg`)?.textContent.includes('counted'), vid, { timeout: 10000 });
-  }
-};
-await go(3); // slide 4 meet-mette -> v1 opens
-await castAll('v1');
-await voters[0].screenshot({ path: out + 'phone-voted.png' });
-await deck.waitForTimeout(800);
-const badge = await deck.textContent('#meet-mette .vote');
-assert(badge.includes('5 votes') && badge.includes('OPEN'), 'badge shows open + 5 votes: ' + badge.replace(/\s+/g, ' '));
-await deck.screenshot({ path: out + 'deck-meet-mette.png' });
+await spk.click('#nextBtn');
+await voters[0].waitForSelector('.again', { timeout: 10000 });
+assert(true, 'phone shows "vote again" when vote 2 opens');
+await voters[0].screenshot({ path: out + 'phone-vote2.png' });
+await vote(['stay', 'stay', 'leave', 'leave']);
+await spk.click('#nextBtn'); await voters[0].waitForTimeout(800);
+await vote(['stay', 'leave', 'leave', 'leave']);
+await spk.click('#nextBtn'); await screen.waitForTimeout(2000);
+const pcts = await screen.$$eval('section.active [data-pct]', (e) => e.map((x) => x.textContent));
+assert(JSON.stringify(pcts) === '["75%","50%","25%"]', 'slide 9 shows 75% → 50% → 25%: ' + pcts);
+await screen.screenshot({ path: out + 'screen-slide9.png' });
 
-await go(1); await castAll('v2');
-// voter 0 changes mind on v2
-await voters[0].click('.vote[data-id=v2] button.leave'); await voters[0].waitForTimeout(500);
-await go(1); await castAll('v3');
-// v1 should be closed now: try voting from devtools path
-const closedErr = await voters[1].evaluate(async () => {
-  const { createBackend } = await import('/js/backend.js');
-  const b = await createBackend();
-  const round = await new Promise((r) => b.onState((s) => r(s.round)));
-  try { await b.vote(round, 'v1', 'leave'); return 'accepted'; } catch (e) { return 'denied'; }
-});
-assert(closedErr === 'denied', 'vote on closed vote denied');
-const hijack = await voters[1].evaluate(async () => {
-  const { createBackend } = await import('/js/backend.js');
-  const b = await createBackend();
-  try { await b.setOpen({ v1: true }); return 'accepted'; } catch (e) { return 'denied'; }
-});
-assert(hijack === 'denied', 'non-presenter cannot open votes');
-const regHijack = await voters[1].evaluate(async () => {
-  const { createBackend } = await import('/js/backend.js');
-  const b = await createBackend();
-  try { await b.registerAdmin('guess'); return 'accepted'; } catch (e) { return 'denied'; }
-});
-assert(regHijack === 'denied', 'wrong key cannot register');
+await spk.click('#dots button[data-i="12"]'); await voters[0].waitForTimeout(1200);
+await vote(['stay', 'stay', 'stay', 'stay']);
+await spk.click('#dots button[data-i="15"]'); await screen.waitForTimeout(1500);
+const c16 = await screen.$$eval('section.active [data-pct]', (e) => e.map((x) => x.textContent));
+assert(JSON.stringify(c16) === '["75%","100%"]', 'slide 16 shows vote 1 → vote 4: ' + c16);
+assert(await voters[0].isVisible('text=Next question soon') || await voters[0].isVisible('text=Thanks'), 'phones wait after the last vote closes');
+const talk = await spk.textContent('#totalPlan');
+assert(!talk.includes('not started'), 'talk clock started: ' + talk);
+await screen.screenshot({ path: out + 'screen-slide16.png' });
+await spk.screenshot({ path: out + 'speaker.png' });
+await ctl.screenshot({ path: out + 'control.png' });
 
-await go(1); // your-votes, closes all
-await deck.waitForTimeout(1500);
-await deck.screenshot({ path: out + 'deck-your-votes.png' });
-const chart = await deck.textContent('#chart');
-assert(chart.includes('80%') && chart.includes('40%') && chart.includes('20%'), 'chart 80/40/20: ' + chart.replace(/\s+/g, ' '));
-await pres.screenshot({ path: out + 'presenter.png' });
-await go(4); // redo -> v4
-await castAll('v4');
-await go(1); await deck.waitForTimeout(1500);
-const reveal = await deck.textContent('#reveal');
-assert(reveal.includes('80%') , 'reveal: ' + reveal);
-await deck.screenshot({ path: out + 'deck-close.png' });
-const openAfter = await pres.$$eval('.toggle.on', (b) => b.length);
-assert(openAfter === 0, 'all votes closed at the end');
-
-// offline with saved live results (before reset)
-const cd0 = await admin.newPage();
-await cd0.goto(BASE + 'index.html?emulator=127.0.0.1:9555,127.0.0.1:9099#7');
-await cd0.waitForTimeout(8000);
-const src0 = await cd0.textContent('#src-label');
-assert(src0.includes('Last live'), 'offline deck shows last live results: ' + src0);
-await cd0.close();
-
-// reset
-await pres.click('#reset'); await pres.click('#reset');
-await pres.waitForFunction(() => [...document.querySelectorAll('td.stay')].every((t) => t.textContent === '0'), null, { timeout: 8000 });
-assert(true, 'reset zeroes counts');
-
-// fallback: deck with a dead database port, fresh browser -> recorded
-const fresh = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
-const fd = await fresh.newPage();
-await fd.goto(BASE + 'index.html?emulator=127.0.0.1:9555,127.0.0.1:9099#7');
-await fd.waitForTimeout(8000);
-const src = await fd.textContent('#src-label');
-assert(src.includes('Example'), 'offline deck shows recorded: ' + src);
-await fd.screenshot({ path: out + 'deck-fallback.png' });
-// fallback with cache: admin context has last-live cached
-const cd = await admin.newPage();
-await cd.goto(BASE + 'index.html?emulator=127.0.0.1:9555,127.0.0.1:9099#7');
-await cd.waitForTimeout(8000);
-const src2 = await cd.textContent('#src-label');
-assert(src2.includes('Example'), 'reset clears the saved live results, so offline shows recorded: ' + src2);
-
-console.log('page errors:', errs);
+assert(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await browser.close();
