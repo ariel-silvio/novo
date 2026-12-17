@@ -2,11 +2,11 @@
 
 Group D's presentation on Novo (IE EMBA, Managing People in the Digital Era), as one web app. The 16 slides are copied from the Claude Slides deck, with four live votes on Mette's choices.
 
-Four pages, all at `https://ariel-silvio.github.io/novo/`:
+Start at `https://ariel-silvio.github.io/novo/`: it links to the four pages.
 
 | Page | Who | What it does |
 |---|---|---|
-| **Screen** (`index.html`) | Saja, sharing this window in Zoom | Shows the slides. Follows whatever slide the speakers pick. QR codes, live vote counts, results on slides 9 and 16. |
+| **Screen** (`screen.html`) | Whoever shares in Zoom (e.g. Saja) | Shows the slides. Follows whatever slide the speakers pick. QR codes, live vote counts, results on slides 9 and 16. |
 | **Speaker view** (`speaker.html`) | Amjad, Ariel, Rebecca, each on their own laptop | Back / Next buttons and slide numbers that move the screen for everyone. Talk clock (15:00) and slide clock with the plan from the speaker guide, "on time / late" status, whose turn it is, teleprompter (script or deck notes, A− / A+), cues, tips and reminders, current and next slide, vote progress. |
 | **Control panel** (`control.html`) | Anyone in the group | Unlock a browser, open or close votes by hand, reset, results source, jump to any slide, start / pause / reset the talk clock, copy the links and the Zoom chat message. |
 | **Voting** (`v/`) | The audience, on a phone or a computer | One tap per vote. Each new question comes with a new picture of Mette, "Something changed. Vote again", a chime and a buzz (after the first tap on "I'm in"), and a flashing tab title on a computer. |
@@ -15,8 +15,8 @@ Static files only, hosted on GitHub Pages. Votes, the current slide and the talk
 
 ## How it runs on the day
 
-1. **Before:** every laptop that should move slides (Saja's and the three speakers') opens `control.html` once and enters the presenter key. Then click **Reset all votes** twice.
-2. **Saja** opens the screen, presses **F** for full screen, and shares that window in Zoom.
+1. **Before:** every laptop that should move slides (the sharing laptop and the three speakers') opens `control.html` once and enters the presenter key. Then click **Reset all votes** twice.
+2. **Whoever shares in Zoom** opens the screen, presses **F** for full screen, and shares that window in Zoom.
 3. **Amjad, Ariel, Rebecca** open `speaker.html`, pick their name under "I am". Press **Start** when Amjad begins (or the clock starts itself when slide 2 appears).
 4. Whoever is speaking clicks **Next →** (or →, Space, a clicker). The screen and every speaker view move together.
 5. With "Open and close votes with the slides" on (control panel, default on):
@@ -34,7 +34,7 @@ The slides are generated from the Claude Slides deck ("Group D · Grow, Cut, Reb
 
 1. Download the deck's `project/` files (`deck.json`, `deck.css`, `slides/*.html`) into `deck-src/`.
 2. A new picture in the deck shows up as `/_blob/<id>`: save the picture in `img/` and add `"<id>": "img/<name>"` to `tools/blobs.json`.
-3. Run `node tools/import-deck.mjs`. It rewrites the slides in `index.html` and `css/slides.css`, swaps the deck's QR codes for live ones and fills in the vote numbers. It warns about any picture it can't find.
+3. Run `node tools/import-deck.mjs`. It rewrites the slides in `screen.html` and `css/slides.css`, swaps the deck's QR codes for live ones and fills in the vote numbers. It warns about any picture it can't find.
 4. If a slide's script or timing changed, update it in `js/guide.js` (copied from the Speaker guide); the speaker view also shows the deck's own notes ("Deck notes").
 5. If a vote moves to another slide, change `VOTES` in `tools/import-deck.mjs` and `slide` in `js/votes.js`.
 
@@ -123,7 +123,7 @@ node tools/e2e.mjs            # needs the playwright package
 
 | Path | What it is |
 |---|---|
-| `index.html`, `js/screen.js` | Screen. The slides between the `SLIDES` markers are generated: don't edit them by hand. |
+| `screen.html`, `js/screen.js` | Screen. The slides between the `SLIDES` markers are generated: don't edit them by hand. |
 | `speaker.html`, `js/speaker.js`, `css/speaker.css` | Speaker view |
 | `control.html`, `js/control.js`, `css/control.css` | Control panel (`presenter.html` now points here) |
 | `v/index.html`, `js/vote.js`, `css/vote.css` | Voting page |
