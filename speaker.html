@@ -41,32 +41,42 @@
 <div id="warn" class="warn" hidden></div>
 
 <main>
-  <div class="left">
-    <div class="nowlabel"><span id="nowNum">1 / 16</span><span id="nowWho" class="who"></span></div>
-    <div class="mini" id="now"></div>
-    <div class="nextrow">
-      <div class="mini" id="next"></div>
-      <div class="nextinfo"><small>NEXT</small><p id="nextTitle">–</p><p id="nextWho" class="who"></p></div>
-    </div>
-    <div class="votes">
-      <h2>Votes <span id="srcNow"></span></h2>
-      <div id="voteRows"></div>
-      <p id="voteHint" class="muted"></p>
-    </div>
-  </div>
-
-  <div class="right">
-    <div id="turn" class="turn" hidden></div>
-    <div class="cues" id="cues"></div>
+  <!-- Script band right under the header, close to the camera. -->
+  <div class="scriptband">
+    <div id="prompt" class="prompt"></div>
     <div class="prompt-tools">
       <button id="modeScript" class="on">Script</button><button id="modeNotes">Deck notes</button>
       <span class="grow"></span>
-      <button id="smaller" title="Smaller text (−)">A−</button><button id="bigger" title="Bigger text (+)">A+</button>
+      <div class="sizes"><button id="smaller" title="Smaller text (−)">A−</button><button id="bigger" title="Bigger text (+)">A+</button></div>
     </div>
-    <div id="prompt" class="prompt"></div>
-    <div class="aux">
-      <div id="tips"></div>
-      <div id="reminders"></div>
+  </div>
+
+  <div class="stagerow">
+    <div class="side left">
+      <div id="turn" class="turn" hidden></div>
+      <div class="cues" id="cues"></div>
+      <div class="nextbox">
+        <small>NEXT</small>
+        <div class="mini" id="next"></div>
+        <p id="nextTitle">–</p><p id="nextWho" class="who"></p>
+      </div>
+    </div>
+
+    <div class="center">
+      <div class="nowlabel"><span id="nowNum">1 / 16</span><span id="nowWho" class="who"></span></div>
+      <div class="slidefit"><div class="mini" id="now"></div></div>
+    </div>
+
+    <div class="side right">
+      <div class="votes">
+        <h2>Votes <span id="srcNow"></span></h2>
+        <div id="voteRows"></div>
+        <p id="voteHint" class="muted"></p>
+      </div>
+      <div class="aux">
+        <div id="tips"></div>
+        <div id="reminders"></div>
+      </div>
     </div>
   </div>
 </main>
