@@ -6,10 +6,10 @@
 <title>Speaker · Grow, Cut, Rebuild</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Inter:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="css/stage.css">
-<link rel="stylesheet" href="css/slides.css">
-<link rel="stylesheet" href="css/live.css">
-<link rel="stylesheet" href="css/speaker.css">
+<link rel="stylesheet" href="css/stage.css?v=5">
+<link rel="stylesheet" href="css/slides.css?v=5">
+<link rel="stylesheet" href="css/live.css?v=5">
+<link rel="stylesheet" href="css/speaker.css?v=5">
 </head>
 <body>
 <!--
@@ -53,21 +53,6 @@
 
   <div class="stagerow">
     <div class="side left">
-      <div id="turn" class="turn" hidden></div>
-      <div class="cues" id="cues"></div>
-      <div class="nextbox">
-        <small>NEXT</small>
-        <div class="mini" id="next"></div>
-        <p id="nextTitle">–</p><p id="nextWho" class="who"></p>
-      </div>
-    </div>
-
-    <div class="center">
-      <div class="nowlabel"><span id="nowNum">1 / 16</span><span id="nowWho" class="who"></span></div>
-      <div class="slidefit"><div class="mini" id="now"></div></div>
-    </div>
-
-    <div class="side right">
       <div class="votes">
         <h2>Votes <span id="srcNow"></span></h2>
         <div id="voteRows"></div>
@@ -78,6 +63,21 @@
         <div id="reminders"></div>
       </div>
     </div>
+    <div class="center">
+      <div class="nowlabel"><span id="nowNum">1 / 16</span><span id="nowWho" class="who"></span></div>
+      <div class="slidefit"><div class="mini" id="now"></div></div>
+    </div>
+
+    <div class="side right">
+      <div id="turn" class="turn" hidden></div>
+      <div class="cues" id="cues"></div>
+      <div class="nextbox">
+        <small>NEXT</small>
+        <div class="mini" id="next"></div>
+        <p id="nextTitle">–</p><p id="nextWho" class="who"></p>
+      </div>
+    </div>
+
   </div>
 </main>
 
@@ -86,6 +86,6 @@
   <div id="dots" class="dots"></div>
   <button id="nextBtn" class="nav primary">Next →</button>
 </footer>
-<script type="module" src="js/speaker.js"></script>
+<script type="module" src="js/speaker.js?v=5"></script>
 </body>
 </html>
