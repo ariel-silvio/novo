@@ -1,0 +1,120 @@
+// Which slide is showing, shared by the screen (index.html), the speaker view
+// and the control panel, on any number of computers.
+//
+// The slide lives in Firebase (state/slide), so a speaker in one city moves
+// the screen shared from another. A browser can move it once it is unlocked
+// with the presenter key (control.html). Windows of the same browser also sync
+// directly, so one laptop still works if the database is unreachable.
+import { createBackend } from './backend.js';
+import { VOTES } from './votes.js';
+import { settings } from './shared.js';
+
+const channel = new BroadcastChannel('novo-show');
+
+function headline(s) {
+  const h = s.querySelector('h1,h2')?.cloneNode(true);
+  if (!h) return s.id;
+  h.querySelectorAll('br').forEach((b) => b.replaceWith(' '));
+  return h.textContent.replace(/\s+/g, ' ').trim();
+}
+
+// Slide list read from index.html: id, title, who opens/closes which vote.
+export async function loadSlides(base = '') {
+  const html = await (await fetch(base + 'index.html')).text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return [...doc.querySelectorAll('#stage > section')].map((s, i) => ({
+    n: i + 1, id: s.id, el: s,
+    title: headline(s),
+    vote: s.dataset.vote || null,
+    closeVotes: 'closeVotes' in s.dataset,
+    notes: s.querySelector('aside')?.textContent.trim() || '',
+  }));
+}
+
+// What the votes should be when slide `slide` appears (with auto mode on).
+export function voteChangesFor(slide) {
+  if (!slide || !settings.auto) return {};
+  if (slide.vote) return Object.fromEntries(VOTES.map((v) => [v.id, v.id === slide.vote]));
+  if (slide.closeVotes) return Object.fromEntries(VOTES.map((v) => [v.id, false]));
+  return {};
+}
+
+export function fmt(ms, sign = false) {
+  const neg = ms < 0; ms = Math.abs(ms);
+  const s = Math.floor(ms / 1000);
+  return (neg ? '−' : sign ? '+' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+// createShow({ slides, onChange }) → controller
+// onChange({ index, at, talk, admin, synced, error })
+export function createShow({ slides, onChange, backendP = createBackend() }) {
+  let backend = null, admin = false, offset = 0;
+  let index = 0, at = Date.now(), talk = null, synced = false, error = null, remote = false;
+  const emit = () => onChange?.({ index, at, talk, admin, synced, error, backend });
+
+  channel.onmessage = (e) => {
+    const m = e.data || {};
+    if (m.type === 'slide' && (!remote || !synced)) { index = m.index; at = m.at; emit(); }
+    if (m.type === 'talk' && !synced) { talk = m.talk; emit(); }
+    if (m.type === 'admin') refreshAdmin();
+  };
+
+  async function refreshAdmin() { if (backend) { admin = await backend.isAdmin(); emit(); } }
+
+  backendP.then((b) => {
+    backend = b;
+    b.onClockOffset?.((o) => { offset = o; });
+    b.onShow((sh) => {
+      if (sh.error) { error = 'Slide sync is blocked: publish the new database rules (README, step 3).'; emit(); return; }
+      remote = true; synced = true; error = null;
+      if (sh.slide && typeof sh.slide.i === 'number') { index = Math.min(sh.slide.i, slides.length - 1); at = sh.slide.at; }
+      talk = sh.talk || null;
+      emit();
+    });
+    refreshAdmin();
+  }).catch((e) => { error = 'No connection to the database: this browser only.'; console.warn(e); emit(); });
+
+  const now = () => Date.now() + offset;
+
+  async function goTo(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    const t = now();
+    // Start the talk clock when the talk moves past the cover, if nobody did.
+    if (!talk && i > 0 && index === 0) setTalk({ start: t });
+    const changes = voteChangesFor(slides[i]);
+    index = i; at = t; emit();
+    channel.postMessage({ type: 'slide', index: i, at: t });
+    if (backend && admin) {
+      try { await backend.showSlide(i, changes); error = null; }
+      catch (e) {
+        console.warn(e);
+        error = 'Could not move the shared screen. Publish the new database rules (README, step 3).';
+        // Older rules: still open/close votes on their own.
+        if (Object.keys(changes).length) backend.setOpen(changes).catch(() => {});
+        emit();
+      }
+    } else if (backend && !admin) {
+      error = 'This browser is not unlocked: it moves only its own windows. Unlock it in the control panel.';
+      emit();
+    }
+  }
+
+  async function setTalk(t) {
+    talk = t; emit();
+    channel.postMessage({ type: 'talk', talk: t });
+    if (backend && admin) await backend.setTalk(t).catch((e) => { console.warn(e); });
+  }
+  const talkElapsed = () => !talk ? 0 : (talk.stop ?? now()) - talk.start;
+
+  return {
+    goTo, next: () => goTo(index + 1), prev: () => goTo(index - 1),
+    get index() { return index; }, get admin() { return admin; }, now, refreshAdmin,
+    get backend() { return backend; },
+    talkElapsed, slideElapsed: () => now() - at,
+    startTalk: () => setTalk({ start: now() }),
+    pauseTalk: () => talk && talk.stop == null && setTalk({ start: talk.start, stop: now() }),
+    resumeTalk: () => talk && talk.stop != null && setTalk({ start: now() - (talk.stop - talk.start) }),
+    resetTalk: () => setTalk(null),
+    get talk() { return talk; },
+  };
+}

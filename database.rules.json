@@ -22,6 +22,20 @@
           ".validate": "newData.isBoolean() && ($vote === 'v1' || $vote === 'v2' || $vote === 'v3' || $vote === 'v4')"
         }
       },
+      "slide": {
+        ".read": true,
+        ".validate": "newData.hasChildren(['i', 'at'])",
+        "i": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 40" },
+        "at": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      },
+      "talk": {
+        ".read": true,
+        ".validate": "newData.hasChildren(['start'])",
+        "start": { ".validate": "newData.isNumber()" },
+        "stop": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      },
       "$other": {
         ".validate": false
       }

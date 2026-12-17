@@ -3,17 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#161B26">
-<title>Vote · Would you stay?</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<meta name="theme-color" content="#0A0E7A">
+<title>Vote · Would Mette stay?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="../css/vote.css">
 </head>
 <body>
-<header><p class="eyebrow">Would you stay? · Novo Nordisk</p></header>
+<header>
+  <p class="eyebrow">Group D · Grow, Cut, Rebuild</p>
+  <div class="steps" id="steps" aria-label="Your votes"></div>
+  <button id="sound" class="sound" aria-pressed="false" title="Sound when a new question opens">🔕</button>
+</header>
 <main id="app">
-  <p class="status" id="status">Connecting…</p>
+  <p class="status">Connecting…</p>
 </main>
-<footer>Anonymous. One vote per phone. You can change it until the vote closes.</footer>
+<footer>Anonymous. One vote per device. You can change it until the vote closes. Mette is fictional; her pictures are AI-generated.</footer>
 <script type="module" src="../js/vote.js"></script>
 </body>
 </html>

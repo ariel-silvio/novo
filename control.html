@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control panel · Grow, Cut, Rebuild</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/slides.css">
+<link rel="stylesheet" href="css/live.css">
+<link rel="stylesheet" href="css/speaker.css">
+<link rel="stylesheet" href="css/control.css">
+</head>
+<body>
+<!--
+  CONTROL PANEL: unlock a browser, open and close votes, reset, move slides,
+  run the talk clock, copy the links. Anyone in the group can keep it open.
+-->
+<header>
+  <div class="brand"><b>Control panel</b><span>Group D · Grow, Cut, Rebuild</span></div>
+  <span id="conn" class="pill">connecting…</span>
+  <span id="adminState" class="pill">checking access…</span>
+  <span class="grow"></span>
+  <div class="clock total" id="totalClock"><small>Talk</small><b id="totalTime">0:00</b><span id="totalPlan">not started</span><div class="bar"><i id="totalBar"></i></div></div>
+  <div class="talkbtns">
+    <button id="talkStart">Start</button><button id="talkPause">Pause</button><button id="talkReset">Reset</button>
+  </div>
+</header>
+
+<form id="register" class="unlock" hidden>
+  <p><b>This browser can’t move the screen or open votes yet.</b> Enter the presenter key from Firebase once (each laptop: the screen, the speakers, the control panel).</p>
+  <input id="key" autocomplete="off" placeholder="Presenter key" required>
+  <button class="on">Unlock</button>
+  <span id="regMsg"></span>
+</form>
+<div id="warn" class="warn" hidden></div>
+
+<main class="cp">
+  <div class="panel">
+    <h2>Slides</h2>
+    <div class="slidebar">
+      <button id="prev">← Back</button>
+      <div class="mini" id="now"></div>
+      <button id="next" class="on">Next →</button>
+    </div>
+    <p id="nowTitle" class="nowtitle"></p>
+    <div id="slideList" class="slidelist"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Votes</h2>
+    <table>
+      <thead><tr><th></th><th>Stay</th><th>Leave</th><th>% stay</th><th></th></tr></thead>
+      <tbody id="voteRows"></tbody>
+    </table>
+    <p id="srcNow" class="muted"></p>
+    <label class="row"><input type="checkbox" id="auto"> Open and close votes with the slides (6, 7, 8 and 13 open a vote; 9 and 16 close them)</label>
+    <fieldset>
+      <legend>Results on screen</legend>
+      <label><input type="radio" name="src" value="auto"> Live, falling back to saved results if the connection drops</label>
+      <label><input type="radio" name="src" value="live"> Live only</label>
+      <label><input type="radio" name="src" value="recorded"> Recorded rehearsal results (data/recorded.json)</label>
+    </fieldset>
+    <div class="buttons">
+      <button id="reset" class="danger">Reset all votes</button>
+      <button id="download">Download results</button>
+    </div>
+
+    <h2 class="mt">Links</h2>
+    <div class="links">
+      <div><b>Screen</b><span>Saja opens this and shares this window in Zoom.</span><a id="lScreen" target="_blank"></a><button data-copy="lScreen">Copy</button></div>
+      <div><b>Speakers</b><span>Amjad, Ariel and Rebecca, on their own laptops.</span><a id="lSpeaker" target="_blank"></a><button data-copy="lSpeaker">Copy</button></div>
+      <div><b>Voting</b><span>For the audience: phone or computer.</span><a id="lVote" target="_blank"></a><button data-copy="lVote">Copy</button></div>
+      <div><b>Zoom chat</b><span id="chatText"></span><button data-copy="chatText">Copy</button></div>
+    </div>
+  </div>
+</main>
+<script type="module" src="js/control.js"></script>
+</body>
+</html>

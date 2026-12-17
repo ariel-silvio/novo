@@ -11,11 +11,15 @@ export function votePageUrl() {
 export function prettyLink(url) {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
-export function qrSvg(text) {
+// QR code as an SVG that fills its box: deep blue on white, quiet zone of 2.
+export function qrSvg(text, { color = '#0A0E7A', bg = '#FFFFFF', margin = 2 } = {}) {
   const qr = qrcode(0, 'M');
   qr.addData(text);
   qr.make();
-  return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  const n = qr.getModuleCount();
+  let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+  return `<svg viewBox="${-margin} ${-margin} ${n + 2 * margin} ${n + 2 * margin}" style="width:100%;height:100%;display:block" shape-rendering="crispEdges" role="img" aria-label="QR code: ${text}"><rect x="${-margin}" y="${-margin}" width="${n + 2 * margin}" height="${n + 2 * margin}" fill="${bg}"/><path d="${d}" fill="${color}"/></svg>`;
 }
 
 // Settings the presenter window changes and the deck follows.

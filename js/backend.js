@@ -57,7 +57,8 @@ async function createFirebase() {
   });
   const uid = user.uid;
 
-  let round = null;
+  let round = null, offset = 0;
+  fb.onValue(fb.ref(db, '.info/serverTimeOffset'), (s) => { offset = s.val() || 0; });
   const api = {
     kind: 'firebase',
     uid,
@@ -73,6 +74,27 @@ async function createFirebase() {
     },
     onResults(roundId, cb) {
       return fb.onValue(fb.ref(db, `votes/${roundId}`), (s) => cb(tally(s.val())));
+    },
+    // Which slide is on screen, and the talk clock. Shared by every screen,
+    // speaker view and control panel. {slide:{i,at}, talk:{start,stop}}
+    onShow(cb) {
+      let sh = { slide: null, talk: null };
+      const u1 = fb.onValue(fb.ref(db, 'state/slide'), (s) => { sh = { ...sh, slide: s.val() }; cb(sh); }, (e) => cb({ ...sh, error: e }));
+      const u2 = fb.onValue(fb.ref(db, 'state/talk'), (s) => { sh = { ...sh, talk: s.val() }; cb(sh); }, (e) => cb({ ...sh, error: e }));
+      return () => { u1(); u2(); };
+    },
+    onClockOffset(cb) {
+      return fb.onValue(fb.ref(db, '.info/serverTimeOffset'), (s) => { offset = s.val() || 0; cb(offset); });
+    },
+    // One write: the slide, plus any vote changes that go with it.
+    showSlide(i, voteChanges = {}) {
+      const upd = { slide: { i, at: Date.now() + offset } };
+      for (const [k, v] of Object.entries(voteChanges)) upd[`open/${k}`] = v;
+      if (Object.keys(voteChanges).length && !round) upd.round = newRoundId();
+      return fb.update(fb.ref(db, 'state'), upd);
+    },
+    setTalk(talk) { // {start, stop} in server ms, or null to reset
+      return fb.set(fb.ref(db, 'state/talk'), talk);
     },
     async myVote(roundId, voteId) {
       const s = await fb.get(fb.ref(db, `votes/${roundId}/${voteId}/${uid}`));
@@ -127,6 +149,15 @@ function createLocal() {
     onConnection(cb) { cb(true); return () => {}; },
     onState(cb) { return sub((d) => cb(d.state)); },
     onResults(roundId, cb) { return sub((d) => cb(tally(d.votes[roundId]))); },
+    onShow(cb) { return sub((d) => cb({ slide: d.state.slide ?? null, talk: d.state.talk ?? null })); },
+    onClockOffset(cb) { cb(0); return () => {}; },
+    async showSlide(i, voteChanges = {}) {
+      write((d) => {
+        d.state.slide = { i, at: Date.now() };
+        if (Object.keys(voteChanges).length) { Object.assign(d.state.open, voteChanges); d.state.round ||= newRoundId(); }
+      });
+    },
+    async setTalk(talk) { write((d) => { d.state.talk = talk; }); },
     async myVote(roundId, voteId) { return read().votes[roundId]?.[voteId]?.[uid] ?? null; },
     async vote(roundId, voteId, choice) {
       const d = read();
@@ -139,7 +170,7 @@ function createLocal() {
       write((d) => { Object.assign(d.state.open, changes); d.state.round ||= newRoundId(); });
     },
     async reset() {
-      write((d) => { d.state = { round: newRoundId(), open: {} }; d.votes = {}; });
+      write((d) => { d.state = { ...d.state, round: newRoundId(), open: {} }; d.votes = {}; });
     },
   });
 }

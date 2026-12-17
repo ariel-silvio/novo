@@ -1,33 +1,53 @@
-# Would you stay? · live deck
+# Grow, Cut, Rebuild · live deck
 
-The group presentation on Novo Nordisk’s 2025 layoffs (IE EMBA, Managing People in the Digital Era), as one web app:
+Group D's presentation on Novo (IE EMBA, Managing People in the Digital Era), as one web app. The 16 slides are copied from the Claude Slides deck, with four live votes on Mette's choices.
 
-- **Deck** (`index.html`): the 12 slides. Vote slides show a QR code, the short link and a live vote count. The “Your votes” slide draws the falling “stay” line live, and the last slide reveals vote 4.
-- **Presenter window** (`presenter.html`): speaker notes, timer, next slide, vote controls, reset, and which results show on screen.
-- **Voting page** (`v/`): what the audience opens on their phone. One tap per vote, no login. It shows whichever vote is open, so people scan once and keep it open.
+Four pages, all at `https://ariel-silvio.github.io/novo/`:
 
-Static files only, hosted on GitHub Pages. Votes go through a free Firebase Realtime Database.
+| Page | Who | What it does |
+|---|---|---|
+| **Screen** (`index.html`) | Saja, sharing this window in Zoom | Shows the slides. Follows whatever slide the speakers pick. QR codes, live vote counts, results on slides 9 and 16. |
+| **Speaker view** (`speaker.html`) | Amjad, Ariel, Rebecca, each on their own laptop | Back / Next buttons and slide numbers that move the screen for everyone. Talk clock (15:00) and slide clock with the plan from the speaker guide, "on time / late" status, whose turn it is, teleprompter (script or deck notes, A− / A+), cues, tips and reminders, current and next slide, vote progress. |
+| **Control panel** (`control.html`) | Anyone in the group | Unlock a browser, open or close votes by hand, reset, results source, jump to any slide, start / pause / reset the talk clock, copy the links and the Zoom chat message. |
+| **Voting** (`v/`) | The audience, on a phone or a computer | One tap per vote. Each new question comes with a new picture of Mette, "Something changed. Vote again", a chime and a buzz (after the first tap on "I'm in"), and a flashing tab title on a computer. |
+
+Static files only, hosted on GitHub Pages. Votes, the current slide and the talk clock go through a free Firebase Realtime Database, so the speakers and the screen can be on different computers.
 
 ## How it runs on the day
 
-1. Open the deck: `https://ariel-silvio.github.io/novo/`. Press **P** to open the presenter window.
-2. Share the **deck window** only (in Zoom/Teams: share a window, not the screen). Keep the presenter window on your side.
-3. Move with → / ← (or a clicker) in either window. With “Open and close votes with the slides” on:
-   - slide 4 (Meet Mette) opens vote 1, slide 5 opens vote 2 and closes vote 1, slide 6 opens vote 3;
-   - slide 7 (Your votes) closes all votes and shows the line;
-   - slide 11 (the redo) opens vote 4, slide 12 closes it and shows the result.
-4. You can still open or close any vote by hand in the presenter window.
+1. **Before:** every laptop that should move slides (Saja's and the three speakers') opens `control.html` once and enters the presenter key. Then click **Reset all votes** twice.
+2. **Saja** opens the screen, presses **F** for full screen, and shares that window in Zoom.
+3. **Amjad, Ariel, Rebecca** open `speaker.html`, pick their name under "I am". Press **Start** when Amjad begins (or the clock starts itself when slide 2 appears).
+4. Whoever is speaking clicks **Next →** (or →, Space, a clicker). The screen and every speaker view move together.
+5. With "Open and close votes with the slides" on (control panel, default on):
+   - slide 6 opens vote 1, slide 7 vote 2, slide 8 vote 3;
+   - slide 9 closes the votes and shows 1 → 2 → 3;
+   - slide 13 opens vote 4 (it stays open on 14 and 15);
+   - slide 16 closes it and shows vote 1 → vote 4. Leave it up for Q&A.
+6. The chat host posts the voting link in the Zoom chat on slide 4 (copy it from the control panel), and again on 6 and 13.
 
-Keys in the deck: → / Space / PageDown next, ← / PageUp back, F fullscreen, P presenter window. A link to a slide: `…/novo/#7`.
+If a speaker's view says **view only**, that laptop isn't unlocked: open the control panel there and enter the key. Windows of the same browser stay in step even without the database.
+
+## Changing the slides
+
+The slides are generated from the Claude Slides deck ("Group D · Grow, Cut, Rebuild (full deck)"). Every change to the deck has to be copied here:
+
+1. Download the deck's `project/` files (`deck.json`, `deck.css`, `slides/*.html`) into `deck-src/`.
+2. A new picture in the deck shows up as `/_blob/<id>`: save the picture in `img/` and add `"<id>": "img/<name>"` to `tools/blobs.json`.
+3. Run `node tools/import-deck.mjs`. It rewrites the slides in `index.html` and `css/slides.css`, swaps the deck's QR codes for live ones and fills in the vote numbers. It warns about any picture it can't find.
+4. If a slide's script or timing changed, update it in `js/guide.js` (copied from the Speaker guide); the speaker view also shows the deck's own notes ("Deck notes").
+5. If a vote moves to another slide, change `VOTES` in `tools/import-deck.mjs` and `slide` in `js/votes.js`.
+
+The wording of the four votes and their pictures are in `js/votes.js`.
 
 ## If the connection fails
 
 The deck never shows a blank result:
 
-- **Auto** (default): live results. If the database is unreachable for 6 seconds, it shows the last live results this browser saw, or else the recorded results in `data/recorded.json`. The label under the chart always says which one is on screen.
-- **Recorded**: force the recorded results (presenter window → Results on screen).
+- **Auto** (default): live results. If the database is unreachable for 6 seconds, it shows the last live results this browser saw, or else the recorded results in `data/recorded.json`. The speaker view and the control panel say which one is on screen.
+- **Recorded**: force the recorded results (control panel → Results on screen).
 
-`data/recorded.json` holds **example numbers** until you replace it. After a rehearsal, click **Download results** in the presenter window and commit the file as `data/recorded.json`.
+`data/recorded.json` holds **example numbers** until you replace it. After a rehearsal, click **Download results** in the control panel and commit the file as `data/recorded.json`.
 
 ## One-time setup (about 10 minutes)
 
@@ -37,7 +57,7 @@ At [console.firebase.google.com](https://console.firebase.google.com):
 
 1. **Create a project**, e.g. `novo-vote`. Google Analytics: off. The free Spark plan is enough.
 2. **Build → Realtime Database → Create Database.** Location: Belgium (`europe-west1`). Start in **locked mode**.
-3. In the database, **Rules** tab: replace everything with the contents of [`database.rules.json`](database.rules.json) and click **Publish**.
+3. In the database, **Rules** tab: replace everything with the contents of [`database.rules.json`](database.rules.json) and click **Publish**. **Do this again whenever `database.rules.json` changes** (it changed on 17 Dec 2026 for the shared slide and talk clock: without it, the screen won't follow the speakers).
 4. **Data** tab: add a child to the root named `adminKeys`, and under it a child whose **name is your presenter key** and whose value is `true`.
    Pick a key of letters, digits and dashes (for example `mette-2026-ab7k`). Share it only with the group. Nobody else needs it, and it is not stored in this repo.
 5. **Build → Authentication → Get started → Sign-in method → Anonymous → Enable → Save.**
@@ -52,13 +72,13 @@ Repo **Settings → Pages → Build and deployment → Deploy from a branch → 
 
 ### 3. Unlock each presenter browser
 
-Open `presenter.html` on the laptop that will present, enter the presenter key once, and click **Unlock**. That browser can now open, close and reset votes. Do it on every laptop that might drive the deck.
+Open `control.html` on each laptop that will move slides (the screen and the three speakers), enter the presenter key once, and click **Unlock**. That browser can now move the slide for everyone, open, close and reset votes.
 
 ## What the rules allow
 
 - Anyone can read which votes are open and the vote counts.
 - A phone can only vote in an **open** vote, only `stay` or `leave`, and only once per vote (it can change its answer while the vote is open). Each phone signs in anonymously, so reloading doesn’t give extra votes. A private window does, which is fine for a class.
-- Only unlocked presenter browsers can open or close votes or reset. Reset starts a new round, so old votes stop counting without deleting anything.
+- Only unlocked browsers can move the slide, run the talk clock, open or close votes or reset. Reset starts a new round, so old votes stop counting without deleting anything.
 
 Free plan limit: 100 phones connected at the same time. Enough for the cohort.
 
@@ -74,8 +94,9 @@ Free plan limit: 100 phones connected at the same time. Enough for the cohort.
 
 ## Rehearsal checklist
 
-- [ ] Open the deck and presenter window; status shows **connected** and **can control votes**.
-- [ ] Two or three of you vote from phones through the QR code; counts move on the slide.
+- [ ] Screen on one laptop, speaker view on another: Next on the speaker view moves the screen.
+- [ ] The control panel shows **connected** and **unlocked**.
+- [ ] Two or three of you vote from phones and a laptop; the phone chimes on each new vote, counts move on the slide.
 - [ ] Turn Wi-Fi off on the presenting laptop for 10 seconds: the chart label switches to saved results, then back to live.
 - [ ] Download results, commit them as `data/recorded.json`.
 - [ ] **Reset all votes** (click twice) before the real talk.
@@ -86,7 +107,7 @@ Free plan limit: 100 phones connected at the same time. Enough for the cohort.
 python3 -m http.server 8080   # then open http://localhost:8080
 ```
 
-Without a `databaseURL` in `js/config.js`, the app runs in **local test mode**: votes only travel between tabs of the same browser. Open `http://localhost:8080/v/?backend=local&voter=a` (change `voter=` per tab) to vote.
+Add `?backend=local` to any page for **local test mode**: slides and votes only travel between tabs of the same browser. Open `http://localhost:8080/v/?backend=local&voter=a` (change `voter=` per tab) to vote.
 
 End-to-end test against the Firebase emulator (needs Java and Node):
 
@@ -102,10 +123,17 @@ node tools/e2e.mjs            # needs the playwright package
 
 | Path | What it is |
 |---|---|
-| `index.html`, `css/deck.css`, `js/deck.js` | The deck. Slide text and speaker notes (`<aside>`) live in `index.html`. |
-| `presenter.html`, `css/presenter.css`, `js/presenter.js` | Presenter window |
-| `v/index.html`, `css/vote.css`, `js/vote.js` | Voting page |
-| `js/votes.js` | Wording of the four votes |
+| `index.html`, `js/screen.js` | Screen. The slides between the `SLIDES` markers are generated: don't edit them by hand. |
+| `speaker.html`, `js/speaker.js`, `css/speaker.css` | Speaker view |
+| `control.html`, `js/control.js`, `css/control.css` | Control panel (`presenter.html` now points here) |
+| `v/index.html`, `js/vote.js`, `css/vote.css` | Voting page |
+| `deck-src/`, `tools/import-deck.mjs`, `tools/blobs.json` | The Slides deck's files and the script that copies them in |
+| `css/slides.css` | The deck's CSS, scoped to the slides (generated) |
+| `css/stage.css`, `css/live.css`, `js/live.js` | Slide frame, Slides text defaults, live QR codes, counts and result bars |
+| `js/show.js` | Shared slide and talk clock (Firebase, with a same-browser fallback) |
+| `js/guide.js` | Per-slide speaking plan (script, timing, cues, tips) |
+| `js/votes.js` | Wording and pictures of the four votes |
+| `img/`, `img/phone/` | Slide pictures, and smaller ones for the voting page |
 | `js/config.js` | Firebase settings and an optional custom short link |
 | `js/backend.js` | Firebase and local test backends |
 | `database.rules.json` | Database security rules |
