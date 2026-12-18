@@ -7,7 +7,7 @@ Start at `https://ariel-silvio.github.io/novo/`: it links to the four pages.
 | Page | Who | What it does |
 |---|---|---|
 | **Screen** (`screen.html`) | Whoever shares in Zoom (e.g. Saja) | Shows the slides. Follows whatever slide the speakers pick. QR codes, live vote counts, results on slides 9 and 16. |
-| **Speaker view** (`speaker.html`) | Amjad, Ariel, Rebecca, each on their own laptop | Back / Next buttons and slide numbers that move the screen for everyone. Talk clock (15:00) and slide clock with the plan from the speaker guide, "on time / late" status, whose turn it is, teleprompter (script or deck notes, A− / A+), cues, tips and reminders, current and next slide, vote progress. |
+| **Speaker view** (`speaker.html`) | Amjad, Ariel, Rebecca, each on their own laptop | Back / Next buttons and slide numbers that move the screen for everyone. Talk clock (15:00) and slide clock with the plan from the speaker guide, "on time / late" status, whose turn it is, teleprompter (script or deck notes, A− / A+, ⇔ Centre for a narrow column under the camera), cues, tips and reminders, current and next slide, vote progress. |
 | **Control panel** (`control.html`) | Anyone in the group | Unlock a browser, open or close votes by hand, reset, results source, jump to any slide, start / pause / reset the talk clock, copy the links and the Zoom chat message. |
 | **Voting** (`v/`) | The audience, on a phone or a computer | One tap per vote. Each new question comes with a new picture of Mette, "Something changed. Vote again", a chime and a buzz (after the first tap on "I'm in"), and a flashing tab title on a computer. |
 
@@ -91,7 +91,7 @@ Free plan limit: 100 phones connected at the same time. Enough for the cohort.
 
 ## Group survey
 
-`survey/` is a short survey for the six group members (Amjad, Ariel, Nacho, Qhakazile, Rebecca, Saja) on the decisions behind our recommendations and risks: `https://ariel-silvio.github.io/novo/survey/`.
+`survey/` is a short survey for the six group members (Amjad, Ariel, Ignacio, Qhakazile, Rebecca, Saja) on the decisions behind our recommendations and risks: `https://ariel-silvio.github.io/novo/survey/`.
 
 - Answers save automatically to the same Firebase database, under `survey/responses/<uid>`, one entry per browser (anonymous sign-in). Coming back on the same device loads and updates the same entry.
 - The group tally appears only after someone submits, so nobody is swayed before answering.
@@ -127,7 +127,7 @@ python3 -m http.server 8080 &
 node tools/e2e.mjs            # needs the playwright package
 ```
 
-After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 12) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
+After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 13) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
 
 ## Files
 

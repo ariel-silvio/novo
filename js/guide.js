@@ -17,7 +17,7 @@ export const TALK_SECONDS = 900;
 export const S=[
 [1,'Cover: Grow, Cut, Rebuild','A',15,0,32,
  ['c:Deck already on screen when Zoom recording starts'],
- ['Good afternoon. We are Group D: Ariel, Nacho, Qhakazile, Rebecca, Saja and I.','Our case is Novo Nordisk, the company behind Ozempic and Wegovy, and one people decision it made in 2025.'],
+ ['Good afternoon. We are Group D: Ariel, Ignacio, Qhakazile, Rebecca, Saja and I.','Our case is Novo Nordisk, the company behind Ozempic and Wegovy, and one people decision it made in 2025.'],
  ['Cameras on for the three presenters, the others can switch off.','Smile and slow down: this is the only slide with no content to explain.'],
  [],null],
 [2,'Same cut. Different order. (executive summary)','A',90,15,244,
