@@ -40,7 +40,7 @@ function render() {
     frame.replaceChildren(sec);
     decorate(frame); paint(frame, last); document.fonts.ready.then(() => fitText(frame));
   }
-  $('nowTitle').textContent = `Slide ${i + 1} of ${slides.length}: ${slides[i].title}` + (slides[i].steps > 1 ? (step < slides[i].steps - 1 ? ' · votes hidden: Next shows them' : ' · votes shown') : '');
+  $('nowTitle').textContent = `Slide ${i + 1} of ${slides.length}: ${slides[i].title}` + (slides[i].steps > 1 ? ' · ' + (slides[i].stepNotes?.[step] || `step ${step + 1} of ${slides[i].steps}`) : '');
   for (const b of $('slideList').children) b.classList.toggle('cur', Number(b.dataset.i) === i);
   $('warn').hidden = !st.error; $('warn').textContent = st.error || '';
   tick();

@@ -37,3 +37,25 @@ section:not(.active) .vpanel .vcol i{transition:none}
 :is(#stage,.frame)>section#cost[data-step="0"] .vpanel{opacity:0;transform:translateX(120px)}
 :is(#stage,.frame)>section#cost[data-step="0"] .s7state{opacity:0}
 .mini section#cost *{transition:none!important}
+
+/* the footer stays readable above the card */
+:is(#stage,.frame)>section#t1-cut :is(.foot,.ailab){z-index:6}
+/* Slide 6 in two steps (app-only, Ariel 18 Dec): step 0 is a "Now you are
+   Mette" card over her photo, vote 1 already open; Next shows the slide. */
+:is(#stage,.frame)>section#t1-cut .youmette{position:absolute;inset:0;z-index:5;background:linear-gradient(90deg,rgba(10,14,122,.97) 0,rgba(10,14,122,.94) 48%,rgba(10,14,122,.55) 68%,rgba(10,14,122,0) 85%);color:#fff;opacity:0;pointer-events:none;transition:opacity .6s}
+:is(#stage,.frame)>section#t1-cut[data-step="0"] .youmette{opacity:1}
+:is(#stage,.frame)>section#t1-cut > :not(.bg):not(.youmette):not(aside):not(.foot):not(.ailab){transition:opacity .6s .25s}
+:is(#stage,.frame)>section#t1-cut[data-step="0"] > :not(.bg):not(.youmette):not(aside):not(.foot):not(.ailab){opacity:0;transition:none}
+.youmette .ym-in{position:absolute;left:128px;top:200px;width:820px}
+.youmette .ym-k{margin:0;font-family:'DM Sans',Arial,sans-serif;font-weight:700;font-size:26px;letter-spacing:2px;color:var(--turquoise,#2EE6E6)}
+.youmette h2{margin:22px 0 0;font-family:'DM Sans',Arial,sans-serif;font-weight:700;font-size:108px;line-height:1.02;color:#fff}
+.youmette .ym-sub{margin:34px 0 0;font-size:40px;line-height:1.3;color:#DDE2F5}
+.youmette .ym-steps{list-style:none;margin:56px 0 0;padding:0;display:flex;gap:44px}
+.youmette .ym-steps li{white-space:nowrap;display:flex;align-items:center;gap:14px;font-size:26px;color:#C9CEEA}
+.youmette .ym-steps b{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;border:2px solid var(--turquoise,#2EE6E6);font-family:'DM Sans',Arial,sans-serif;font-size:24px;color:var(--turquoise,#2EE6E6)}
+.youmette .ym-qr{position:absolute;left:1040px;top:330px;width:280px}
+.youmette .ym-qr .qb{width:280px;height:280px;background:#fff;border-radius:8px;overflow:hidden}
+.youmette .ym-qr p{margin:16px 0 0;font-size:22px;line-height:1.35;color:#C9CEEA}
+.youmette .ym-qr p b{display:block;font-family:'DM Sans',Arial,sans-serif;font-size:24px;letter-spacing:1px;color:var(--turquoise,#2EE6E6)}
+#stage>section.active[data-step="0"] .youmette .qb{animation:qrpulse 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#stage>section.active .youmette .qb{animation:none}}

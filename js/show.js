@@ -29,6 +29,9 @@ export async function loadSlides(base = '') {
     closeVotes: 'closeVotes' in s.dataset,
     notes: s.querySelector('aside')?.textContent.trim() || '',
     steps: Number(s.dataset.steps) || 1, // build steps: clicks before Next leaves the slide
+    nextLabel: s.dataset.next || null, // Next button before the last step
+    nextWhat: s.dataset.nextWhat || null, // "next" preview line before the last step
+    stepNotes: s.dataset.stepNotes ? s.dataset.stepNotes.split('|') : null,
   }));
 }
 

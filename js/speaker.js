@@ -123,13 +123,13 @@ function render() {
   $('nowWho').textContent = who ? `${who.name} · ${fmt(p.start * 1000)}–${fmt((p.start + p.secs) * 1000)}` : '';
   $('nowWho').style.setProperty('--pc', who?.color);
   const n = slides[i + 1], np = plan[i + 1];
-  $('nextTitle').textContent = more ? `Same slide: the votes come in` : n ? `${n.n}. ${n.title}` : 'End of the deck: stay here for Q&A';
+  $('nextTitle').textContent = more ? (s.nextWhat || 'Same slide: next step') : n ? `${n.n}. ${n.title}` : 'End of the deck: stay here for Q&A';
   $('nextWho').textContent = n ? PRESENTERS[np.who]?.name || '' : '';
   $('nextWho').style.setProperty('--pc', PRESENTERS[np?.who]?.color);
   $('nextWho').hidden = !n;
   for (const b of $('dots').children) b.classList.toggle('cur', Number(b.dataset.i) === i);
   $('prev').disabled = i === 0 && step === 0; $('nextBtn').disabled = i === slides.length - 1 && !more;
-  $('nextBtn').textContent = more ? 'Show the votes →' : 'Next →';
+  $('nextBtn').textContent = more ? (s.nextLabel || 'Next step →') : 'Next →';
 
   $('cues').innerHTML = p.cues.map((c) => `<span class="cue ${c[0] === 'c' ? '' : c[0]}">${esc(c.slice(2))}</span>`).join('');
   if (editing == null) {
