@@ -124,7 +124,7 @@ python3 -m http.server 8080 &
 node tools/e2e.mjs            # needs the playwright package
 ```
 
-After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 7) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
+After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 8) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
 
 ## Files
 
