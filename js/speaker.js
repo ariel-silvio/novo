@@ -4,9 +4,14 @@ import { watchResults } from './shared.js';
 import { createShow, loadSlides, fmt } from './show.js';
 import { decorate, paint, fitText } from './live.js';
 import { S, PRESENTERS, TALK_SECONDS } from './guide.js';
+import { createRecorder, openReport } from './rehearsal.js';
+
+const PRACTICE = new URLSearchParams(location.search).has('practice');
+document.body.classList.toggle('practice', PRACTICE);
 
 const $ = (id) => document.getElementById(id);
 let shown = -1, res = { results: {}, state: { open: {} } };
+let editing = null, edits = {}; // script editing (see the end of this file)
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const slides = await loadSlides();
 const plan = slides.map((s, i) => {
@@ -51,32 +56,55 @@ $('modeNotes').onclick = () => setMode('notes');
 // ── navigation ──
 const backendP = createBackend();
 let st = { index: 0 };
-const show = createShow({ slides, backendP, onChange: (s) => { st = s; render(); } });
+const show = createShow({ slides, backendP, isolated: PRACTICE, onChange: (s) => { st = s; render(); } });
+const rec = createRecorder({ slides, plan, presenters: PRESENTERS, key: PRACTICE ? 'practice' : 'live' });
+
+// ── practice alone ──
+const practiceUrl = (on) => { const u = new URL(location.href); on ? u.searchParams.set('practice', '1') : u.searchParams.delete('practice'); return u.href; };
+$('practice').hidden = PRACTICE;
+$('practiceBar').hidden = !PRACTICE;
+$('practice').onclick = () => { location.href = practiceUrl(true); };
+$('practiceExit').onclick = () => { location.href = practiceUrl(false); };
+if (PRACTICE) document.title = 'Practice · Grow, Cut, Rebuild';
+$('reportBtn').onclick = () => openReport(rec, { presenters: PRESENTERS });
 setMode(mode);
 $('prev').onclick = () => show.prev();
 $('nextBtn').onclick = () => show.next();
 $('dots').innerHTML = slides.map((s, i) => `<button data-i="${i}" class="${s.vote ? 'v' : ''}" style="--pc:${PRESENTERS[plan[i].who]?.color || '#555'}" title="${esc(s.n + '. ' + s.title)}">${s.n}</button>`).join('');
 $('dots').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (b) show.goTo(Number(b.dataset.i)); };
 addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (['SELECT', 'TEXTAREA', 'INPUT'].includes(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (document.querySelector('dialog[open]')) return;
   const k = e.key;
   if (['ArrowRight', 'PageDown', ' '].includes(k)) show.next();
   else if (['ArrowLeft', 'PageUp'].includes(k)) show.prev();
   else if (k === '+' || k === '=') setSize(size + 2);
   else if (k === '-') setSize(size - 2);
   else if (k === 's' || k === 'S') setMode(mode === 'script' ? 'notes' : 'script');
+  else if (k === 'e' || k === 'E') startEdit();
   else return;
   e.preventDefault();
 });
-$('talkStart').onclick = () => { if (!show.talk || confirmRestart()) show.startTalk(); };
-$('talkPause').onclick = () => { const t = show.talk; if (!t) return; t.stop == null ? show.pauseTalk() : show.resumeTalk(); };
+// One button for the clock: Start → Pause ↔ Resume. "Prepare to start" resets
+// everything for a fresh run (asks for a second click once a run has begun).
+$('talkMain').onclick = () => {
+  const s = show.talkState();
+  if (s === 'ready') show.startTalk(); else if (s === 'running') show.pauseTalk(); else show.resumeTalk();
+  tick();
+};
 let armed = 0;
-function confirmRestart() {
-  if (Date.now() - armed < 3000) return true;
-  armed = Date.now(); $('talkStart').textContent = 'Restart?';
-  setTimeout(() => { $('talkStart').textContent = 'Start'; }, 3000);
-  return false;
-}
+$('talkPrep').onclick = () => {
+  const fresh = show.talkState() === 'ready' && (st.index ?? 0) === 0;
+  if (!fresh && Date.now() - armed > 3000) {
+    armed = Date.now(); $('talkPrep').textContent = PRACTICE ? 'Click again to restart' : 'Click again: resets clock and votes';
+    $('talkPrep').classList.add('armed');
+    setTimeout(() => { $('talkPrep').textContent = 'Prepare to start'; $('talkPrep').classList.remove('armed'); }, 3000);
+    return;
+  }
+  armed = 0; $('talkPrep').textContent = 'Prepare to start'; $('talkPrep').classList.remove('armed');
+  if (PRACTICE) practiceRes = {};
+  show.prepare();
+};
 
 function render() {
   const i = st.index ?? 0, p = plan[i], s = slides[i];
@@ -98,17 +126,25 @@ function render() {
   $('prev').disabled = i === 0; $('nextBtn').disabled = i === slides.length - 1;
 
   $('cues').innerHTML = p.cues.map((c) => `<span class="cue ${c[0] === 'c' ? '' : c[0]}">${esc(c.slice(2))}</span>`).join('');
-  const body = mode === 'script' && p.script.length
-    ? p.script.map((x) => `<p>${esc(x).replace(/\[([^\]]+)\]/g, '<span class="brk">[$1]</span>')}</p>`).join('')
-    : `<p>${esc(s.notes).replace(/\[([^\]]+)\]/g, '<span class="brk">[$1]</span>').replace(/\n/g, '</p><p>')}</p>`;
-  $('prompt').innerHTML = `<div class="meta">${mode === 'script' ? 'SCRIPT' : 'DECK NOTES'} · ${esc(s.title)}</div>${body}`;
+  if (editing == null) {
+    const sc = scriptFor(i);
+    const body = mode === 'script' && sc.paras.length
+      ? sc.paras.map((x) => `<p>${esc(x).replace(/\[([^\]]+)\]/g, '<span class="brk">[$1]</span>')}</p>`).join('')
+      : `<p>${esc(s.notes).replace(/\[([^\]]+)\]/g, '<span class="brk">[$1]</span>').replace(/\n/g, '</p><p>')}</p>`;
+    const ed = mode === 'script' && sc.edit ? `<span class="ed">edited by ${esc(sc.edit.by || '?')}, ${new Date(sc.edit.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${sc.local ? ' · saved on this laptop only' : ''}</span>` : '';
+    $('prompt').innerHTML = `<div class="meta">${mode === 'script' ? 'SCRIPT' : 'DECK NOTES'} · ${esc(s.title)}${ed}</div>${body}`;
+  } else {
+    const m = $('prompt').querySelector('.meta');
+    if (m) m.textContent = `EDITING THE SCRIPT OF SLIDE ${editing + 1}` + (editing !== i ? ` · the screen is now on slide ${i + 1}` : '') + ' · blank line = new paragraph';
+  }
   $('tips').innerHTML = p.tips.length ? `<h3>Tips</h3><ul>${p.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   $('reminders').innerHTML = (p.rem.length || p.flag) ? `<h3>Reminders</h3><ul>${[...p.rem, ...(p.flag ? [p.flag] : [])].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
 
   const pill = $('sync');
-  pill.textContent = st.synced ? (st.admin ? 'controls the screen' : 'view only: unlock in control panel') : backendKind() === 'local' ? 'local test mode' : 'not synced';
-  pill.className = 'pill ' + (st.synced && st.admin ? 'ok' : st.synced ? 'warn' : backendKind() === 'local' ? 'warn' : 'bad');
-  $('warn').hidden = !st.error; $('warn').textContent = st.error || '';
+  if (PRACTICE) { pill.textContent = 'practice alone'; pill.className = 'pill warn'; }
+  else pill.textContent = st.synced ? (st.admin ? 'controls the screen' : 'view only: unlock in control panel') : backendKind() === 'local' ? 'local test mode' : 'not synced';
+  if (!PRACTICE) pill.className = 'pill ' + (st.synced && st.admin ? 'ok' : st.synced ? 'warn' : backendKind() === 'local' ? 'warn' : 'bad');
+  if (!(Date.now() < (flash.until || 0))) { $('warn').hidden = !st.error; $('warn').textContent = st.error || ''; }
   tick(); paintVotes();
 }
 
@@ -131,11 +167,13 @@ function tick() {
     else plan_ = `${fmt(-late)} ahead`;
     if (te > TALK_SECONDS * 1000) cls += ' over';
     if (t.stop != null) plan_ += ' · paused';
-  } else plan_ = 'not started';
+  } else { plan_ = i === 0 ? 'ready · starts on Next' : 'not started'; cls += ' ready'; }
   $('totalPlan').textContent = plan_;
   $('totalClock').className = cls;
-  $('talkPause').textContent = t?.stop != null ? 'Resume' : 'Pause';
-  $('talkPause').disabled = !t;
+  const ts = show.talkState();
+  $('talkMain').textContent = ts === 'ready' ? 'Start' : ts === 'running' ? 'Pause' : 'Resume';
+  $('talkMain').classList.toggle('on', ts !== 'running');
+  rec.update(i, te, ts);
 
   // Whose turn
   const me = $('me').value, turn = $('turn');
@@ -182,10 +220,99 @@ function paintVotes() {
     ? `${open.map((v) => v.label).join(', ')} open now. Bars show how many say she stays.`
     : s.vote ? `${s.vote.toUpperCase().replace('V', 'Vote ')} should be open on this slide: open it in the control panel.` : 'No vote open.';
 }
-watchResults(backendP, (r) => {
+let practiceRes = {}, recorded = { results: {} };
+if (PRACTICE) {
+  fetch('data/recorded.json').then((r) => r.json()).then((j) => { recorded = j; }).catch(() => {});
+  setInterval(() => {
+    const i = st.index ?? 0, sl = slides[i];
+    if (sl.vote) for (const v of VOTES) practiceRes[v.id] = v.id === sl.vote;
+    if (sl.closeVotes) for (const v of VOTES) practiceRes[v.id] = false;
+    res = { results: recorded.results || {}, state: { open: { ...practiceRes } } };
+    lastResults = { results: res.results, open: res.state.open };
+    $('srcNow').textContent = 'Practice: example numbers';
+    paint(nowFrame, lastResults); paint(nextFrame, lastResults);
+    paintVotes();
+  }, 500);
+}
+if (!PRACTICE) watchResults(backendP, (r) => {
   res = r;
   lastResults = { results: r.results, open: r.state.open || {} };
   paint(nowFrame, lastResults); paint(nextFrame, lastResults);
   $('srcNow').textContent = r.label + (r.offline ? ' (offline)' : '');
   paintVotes();
 });
+
+// ── editing the script ──
+// Saved edits live in the database (scripts/sN), so every speaker sees them.
+// If the database refuses (rules not published, browser not unlocked), the
+// edit is kept on this laptop and says so.
+var LOCAL = 'novo-script-edits';
+function localEdits() { try { return JSON.parse(localStorage.getItem('novo-script-edits')) || {}; } catch { return {}; } }
+function scriptFor(i) {
+  const n = i + 1, db = edits['s' + n], lo = localEdits()['s' + n];
+  const e = db && lo ? (lo.at > db.at ? lo : db) : db || lo;
+  if (e) return { paras: e.text.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean), edit: e, local: e === lo && e !== db };
+  return { paras: plan[i].script, edit: null };
+}
+backendP.then((b) => b.onScripts?.((v) => { edits = v; if (editing == null) render(); })).catch(() => {});
+
+function startEdit() {
+  if (editing != null) return;
+  if (mode !== 'script') setMode('script');
+  editing = st.index ?? 0;
+  const text = scriptFor(editing).paras.join('\n\n');
+  $('prompt').classList.add('editing'); document.querySelector('.prompt-tools').classList.add('editing');
+  $('prompt').innerHTML = '<div class="meta"></div><textarea spellcheck="true"></textarea>';
+  const ta = $('prompt').querySelector('textarea');
+  ta.value = text; ta.focus();
+  ta.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); stopEdit(); }
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveEdit(); }
+  });
+  $('editBtn').hidden = true; $('editBtns').hidden = false;
+  render();
+}
+function stopEdit() {
+  editing = null; $('prompt').classList.remove('editing'); document.querySelector('.prompt-tools').classList.remove('editing'); $('editBtn').hidden = false; $('editBtns').hidden = true;
+  shown = -1; render();
+}
+async function store(n, val) {
+  const who = PRESENTERS[$('me').value]?.name || 'someone';
+  if (val) val.by = who;
+  const lo = localEdits();
+  try {
+    const b = PRACTICE ? await Promise.race([backendP, new Promise((r) => setTimeout(r, 3000))]) : show.backend;
+    if (!b?.setScript || (!show.admin && !PRACTICE)) throw new Error('not unlocked');
+    await b.setScript(n, val);
+    delete lo['s' + n]; localStorage.setItem(LOCAL, JSON.stringify(lo));
+    return true;
+  } catch (e) {
+    console.warn(e);
+    if (val) lo['s' + n] = val; else delete lo['s' + n];
+    localStorage.setItem(LOCAL, JSON.stringify(lo));
+    return false;
+  }
+}
+async function saveEdit() {
+  const ta = $('prompt').querySelector('textarea');
+  if (!ta || editing == null) return;
+  const n = editing + 1, text = ta.value.trim().slice(0, 8000);
+  const same = text === plan[editing].script.join('\n\n');
+  const ok = await store(n, same ? null : { text, at: Date.now() });
+  flash(ok ? 'Script saved for all speakers.' : 'Saved on this laptop only: unlock this browser in the control panel (and publish the new database rules) to share it.');
+  stopEdit();
+}
+async function useOriginal() {
+  if (editing == null) return;
+  const ok = await store(editing + 1, null);
+  flash(ok ? 'Back to the original script for all speakers.' : 'Back to the original on this laptop.');
+  stopEdit();
+}
+function flash(msg) {
+  const w = $('warn'); w.hidden = false; w.textContent = msg; flash.until = Date.now() + 6000;
+  clearTimeout(flash.t); flash.t = setTimeout(() => { w.hidden = !st.error; w.textContent = st.error || ''; }, 6000);
+}
+$('editBtn').onclick = startEdit;
+$('editSave').onclick = saveEdit;
+$('editCancel').onclick = stopEdit;
+$('editOrig').onclick = useOriginal;

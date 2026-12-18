@@ -15,9 +15,9 @@ Static files only, hosted on GitHub Pages. Votes, the current slide and the talk
 
 ## How it runs on the day
 
-1. **Before:** every laptop that should move slides (the sharing laptop and the three speakers') opens `control.html` once and enters the presenter key. Then click **Reset all votes** twice.
-2. **Whoever shares in Zoom** opens the screen, presses **F** for full screen, and shares that window in Zoom.
-3. **Amjad, Ariel, Rebecca** open `speaker.html`, pick their name under "I am". Press **Start** when Amjad begins (or the clock starts itself when slide 2 appears).
+1. **Before:** every laptop that should move slides (the sharing laptop and the three speakers') opens `control.html` once and enters the presenter key. Then one of you presses **Prepare to start** (speaker view or control panel, click twice): slide 1 on screen, clock at 0:00, a fresh vote round with every vote closed.
+2. **Whoever shares in Zoom** opens the screen and clicks once (or presses any key): it goes full screen. **P** (or F) turns full screen on and off. Share that window in Zoom.
+3. **Amjad, Ariel, Rebecca** open `speaker.html`, pick their name under "I am". The clock says "ready · starts on Next" and starts itself on the first **Next** (or press **Start**). Then the same button is **Pause** / **Resume**.
 4. Whoever is speaking clicks **Next →** (or →, Space, a clicker). The screen and every speaker view move together.
 5. With "Open and close votes with the slides" on (control panel, default on):
    - slide 6 opens vote 1, slide 7 vote 2, slide 8 vote 3;
@@ -25,6 +25,10 @@ Static files only, hosted on GitHub Pages. Votes, the current slide and the talk
    - slide 13 opens vote 4 (it stays open on 14 and 15);
    - slide 16 closes it and shows vote 1 → vote 4. Leave it up for Q&A.
 6. The chat host posts the voting link in the Zoom chat on slide 4 (copy it from the control panel), and again on 6 and 13.
+
+**Scripts.** In the speaker view, **✎ Edit script** (or E) edits the script of the slide on screen: a blank line starts a new paragraph, **Save** (or Ctrl/Cmd+Enter) shares it with every speaker view, **Use original** goes back to the speaker guide's text. An unlocked browser saves to the database; otherwise the edit stays on that laptop and says so.
+
+**Rehearsing.** **Practice alone** (speaker view) runs the deck just for you: nothing moves the shared screen, the clock or the votes of the others, and the votes show example numbers. **Timing report** shows, for the current run and the last eight, how long each slide and each presenter took against the plan, and copies it as text. A run ends when someone presses **Prepare to start**. Reports stay on the laptop that recorded them.
 
 If a speaker's view says **view only**, that laptop isn't unlocked: open the control panel there and enter the key. Windows of the same browser stay in step even without the database.
 
@@ -57,7 +61,7 @@ At [console.firebase.google.com](https://console.firebase.google.com):
 
 1. **Create a project**, e.g. `novo-vote`. Google Analytics: off. The free Spark plan is enough.
 2. **Build → Realtime Database → Create Database.** Location: Belgium (`europe-west1`). Start in **locked mode**.
-3. In the database, **Rules** tab: replace everything with the contents of [`database.rules.json`](database.rules.json) and click **Publish**. **Do this again whenever `database.rules.json` changes** (it changed on 17 Dec 2026 for the shared slide and talk clock: without it, the screen won't follow the speakers).
+3. In the database, **Rules** tab: replace everything with the contents of [`database.rules.json`](database.rules.json) and click **Publish**. **Do this again whenever `database.rules.json` changes** (last change 18 Dec 2026: edited scripts. Before that, 17 Dec: the shared slide and talk clock. Without the latest rules, edits stay on one laptop, and without the 17 Dec ones the screen won't follow the speakers).
 4. **Data** tab: add a child to the root named `adminKeys`, and under it a child whose **name is your presenter key** and whose value is `true`.
    Pick a key of letters, digits and dashes (for example `mette-2026-ab7k`). Share it only with the group. Nobody else needs it, and it is not stored in this repo.
 5. **Build → Authentication → Get started → Sign-in method → Anonymous → Enable → Save.**
@@ -99,7 +103,8 @@ Free plan limit: 100 phones connected at the same time. Enough for the cohort.
 - [ ] Two or three of you vote from phones and a laptop; the phone chimes on each new vote, counts move on the slide.
 - [ ] Turn Wi-Fi off on the presenting laptop for 10 seconds: the chart label switches to saved results, then back to live.
 - [ ] Download results, commit them as `data/recorded.json`.
-- [ ] **Reset all votes** (click twice) before the real talk.
+- [ ] Each speaker does a run in **Practice alone** and checks the **Timing report**.
+- [ ] **Prepare to start** (click twice) before the real talk.
 
 ## Working on it locally
 
@@ -119,7 +124,7 @@ python3 -m http.server 8080 &
 node tools/e2e.mjs            # needs the playwright package
 ```
 
-After changing a CSS or JS file of the speaker view, raise the `?v=` number on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
+After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 7) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
 
 ## Files
 
@@ -133,6 +138,7 @@ After changing a CSS or JS file of the speaker view, raise the `?v=` number on t
 | `css/slides.css` | The deck's CSS, scoped to the slides (generated) |
 | `css/stage.css`, `css/live.css`, `js/live.js` | Slide frame, Slides text defaults, live QR codes, counts and result bars |
 | `js/show.js` | Shared slide and talk clock (Firebase, with a same-browser fallback) |
+| `js/rehearsal.js` | Timing recorder and report (practice and real runs) |
 | `js/guide.js` | Per-slide speaking plan (script, timing, cues, tips) |
 | `js/votes.js` | Wording and pictures of the four votes |
 | `img/`, `img/phone/` | Slide pictures, and smaller ones for the voting page |

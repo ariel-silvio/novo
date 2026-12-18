@@ -47,12 +47,15 @@ export function fmt(ms, sign = false) {
 
 // createShow({ slides, onChange }) → controller
 // onChange({ index, at, talk, admin, synced, error })
-export function createShow({ slides, onChange, backendP = createBackend() }) {
-  let backend = null, admin = false, offset = 0;
-  let index = 0, at = Date.now(), talk = null, synced = false, error = null, remote = false;
-  const emit = () => onChange?.({ index, at, talk, admin, synced, error, backend });
+// isolated: true = practice alone. Nothing is shared: no database, no other windows.
+export function createShow({ slides, onChange, backendP = createBackend(), isolated = false }) {
+  let backend = null, admin = isolated, offset = 0;
+  let index = 0, at = Date.now(), talk = null, synced = isolated, error = null, remote = false;
+  const emit = () => onChange?.({ index, at, talk, admin, synced, error, backend, isolated });
+  const post = (m) => { if (!isolated) channel.postMessage(m); };
+  if (isolated) backendP = new Promise(() => {});
 
-  channel.onmessage = (e) => {
+  if (!isolated) channel.onmessage = (e) => {
     const m = e.data || {};
     if (m.type === 'slide' && (!remote || !synced)) { index = m.index; at = m.at; emit(); }
     if (m.type === 'talk' && !synced) { talk = m.talk; emit(); }
@@ -83,7 +86,7 @@ export function createShow({ slides, onChange, backendP = createBackend() }) {
     if (!talk && i > 0 && index === 0) setTalk({ start: t });
     const changes = voteChangesFor(slides[i]);
     index = i; at = t; emit();
-    channel.postMessage({ type: 'slide', index: i, at: t });
+    post({ type: 'slide', index: i, at: t });
     if (backend && admin) {
       try { await backend.showSlide(i, changes); error = null; }
       catch (e) {
@@ -93,7 +96,7 @@ export function createShow({ slides, onChange, backendP = createBackend() }) {
         if (Object.keys(changes).length) backend.setOpen(changes).catch(() => {});
         emit();
       }
-    } else if (backend && !admin) {
+    } else if (backend && !admin && !isolated) {
       error = 'This browser is not unlocked: it moves only its own windows. Unlock it in the control panel.';
       emit();
     }
@@ -101,10 +104,20 @@ export function createShow({ slides, onChange, backendP = createBackend() }) {
 
   async function setTalk(t) {
     talk = t; emit();
-    channel.postMessage({ type: 'talk', talk: t });
+    post({ type: 'talk', talk: t });
     if (backend && admin) await backend.setTalk(t).catch((e) => { console.warn(e); });
   }
   const talkElapsed = () => !talk ? 0 : (talk.stop ?? now()) - talk.start;
+  // ready (not started) · running · paused
+  const talkState = () => !talk ? 'ready' : talk.stop != null ? 'paused' : 'running';
+
+  // Prepare to start: clock back to 0:00 (it starts on the first Next), the
+  // cover on screen, and a fresh vote round with every vote closed.
+  async function prepare() {
+    await setTalk(null);
+    await goTo(0);
+    if (backend && admin && !isolated) await backend.reset().catch((e) => console.warn(e));
+  }
 
   return {
     goTo, next: () => goTo(index + 1), prev: () => goTo(index - 1),
@@ -115,6 +128,7 @@ export function createShow({ slides, onChange, backendP = createBackend() }) {
     pauseTalk: () => talk && talk.stop == null && setTalk({ start: talk.start, stop: now() }),
     resumeTalk: () => talk && talk.stop != null && setTalk({ start: now() - (talk.stop - talk.start) }),
     resetTalk: () => setTalk(null),
+    prepare, talkState,
     get talk() { return talk; },
   };
 }

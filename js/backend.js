@@ -96,6 +96,13 @@ async function createFirebase() {
     setTalk(talk) { // {start, stop} in server ms, or null to reset
       return fb.set(fb.ref(db, 'state/talk'), talk);
     },
+    // Edited speaker scripts, shared by every speaker view: {s8:{text,by,at}}
+    onScripts(cb) {
+      return fb.onValue(fb.ref(db, 'scripts'), (s) => cb(s.val() || {}), (e) => { console.warn(e); cb({}); });
+    },
+    setScript(n, val) { // val {text, by, at}, or null to go back to the original
+      return fb.set(fb.ref(db, `scripts/s${n}`), val);
+    },
     async myVote(roundId, voteId) {
       const s = await fb.get(fb.ref(db, `votes/${roundId}/${voteId}/${uid}`));
       return s.val();
@@ -158,6 +165,8 @@ function createLocal() {
       });
     },
     async setTalk(talk) { write((d) => { d.state.talk = talk; }); },
+    onScripts(cb) { return sub((d) => cb(d.scripts || {})); },
+    async setScript(n, val) { write((d) => { d.scripts ||= {}; if (val) d.scripts['s' + n] = val; else delete d.scripts['s' + n]; }); },
     async myVote(roundId, voteId) { return read().votes[roundId]?.[voteId]?.[uid] ?? null; },
     async vote(roundId, voteId, choice) {
       const d = read();

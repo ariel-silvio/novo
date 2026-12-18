@@ -6,10 +6,10 @@
 <title>Speaker · Grow, Cut, Rebuild</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Inter:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="css/stage.css?v=6">
-<link rel="stylesheet" href="css/slides.css?v=6">
-<link rel="stylesheet" href="css/live.css?v=6">
-<link rel="stylesheet" href="css/speaker.css?v=6">
+<link rel="stylesheet" href="css/stage.css?v=7">
+<link rel="stylesheet" href="css/slides.css?v=7">
+<link rel="stylesheet" href="css/live.css?v=7">
+<link rel="stylesheet" href="css/speaker.css?v=7">
 </head>
 <body>
 <!--
@@ -23,6 +23,8 @@
     <select id="me"><option value="">—</option><option value="A">Amjad</option><option value="R">Ariel</option><option value="B">Rebecca</option></select>
   </label>
   <span id="sync" class="pill">connecting…</span>
+  <button id="practice" class="ghost" title="Practise on your own: nothing moves the shared screen or the votes">Practice alone</button>
+  <button id="reportBtn" class="ghost" title="How long each slide took, against the plan">Timing report</button>
   <span class="grow"></span>
   <div class="clock" id="slideClock">
     <small>This slide</small><b id="slideTime">0:00</b><span id="slidePlan">of 0:15</span>
@@ -33,11 +35,12 @@
     <div class="bar"><i id="totalBar"></i></div>
   </div>
   <div class="talkbtns">
-    <button id="talkStart" title="Start the talk clock">Start</button>
-    <button id="talkPause" title="Pause or resume the talk clock">Pause</button>
+    <button id="talkMain" title="Start, pause or resume the talk clock">Start</button>
+    <button id="talkPrep" title="Back to slide 1, clock to 0:00, fresh votes">Prepare to start</button>
   </div>
 </header>
 
+<div id="practiceBar" class="practicebar" hidden>PRACTICE ALONE · Nothing here moves the shared screen, the clock or the votes of the others. Votes show example numbers. <button id="practiceExit">Back to the live talk</button></div>
 <div id="warn" class="warn" hidden></div>
 
 <main>
@@ -46,6 +49,11 @@
     <div id="prompt" class="prompt"></div>
     <div class="prompt-tools">
       <button id="modeScript" class="on">Script</button><button id="modeNotes">Deck notes</button>
+      <button id="editBtn" title="Edit this slide's script (E)">✎ Edit script</button>
+      <div id="editBtns" class="editbtns" hidden>
+        <button id="editSave" class="on">Save</button><button id="editCancel">Cancel</button>
+        <button id="editOrig" title="Throw away the edits and use the original script from the speaker guide">Use original</button>
+      </div>
       <span class="grow"></span>
       <div class="sizes"><button id="smaller" title="Smaller text (−)">A−</button><button id="bigger" title="Bigger text (+)">A+</button></div>
     </div>
@@ -86,6 +94,6 @@
   <div id="dots" class="dots"></div>
   <button id="nextBtn" class="nav primary">Next →</button>
 </footer>
-<script type="module" src="js/speaker.js?v=6"></script>
+<script type="module" src="js/speaker.js?v=7"></script>
 </body>
 </html>
