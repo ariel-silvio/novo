@@ -20,7 +20,8 @@ Static files only, hosted on GitHub Pages. Votes, the current slide and the talk
 3. **Amjad, Ariel, Rebecca** open `speaker.html`, pick their name under "I am". The clock says "ready · starts on Next" and starts itself on the first **Next** (or press **Start**). Then the same button is **Pause** / **Resume**.
 4. Whoever is speaking clicks **Next →** (or →, Space, a clicker). The screen and every speaker view move together.
 5. With "Open and close votes with the slides" on (control panel, default on):
-   - slide 6 opens vote 1, slide 7 vote 2, slide 8 vote 3;
+   - slide 6 opens vote 1 and first shows a **Now you are Mette** card (vote on the next 3 slides, phone or computer, big QR); the next click (**Show the slide →**) shows the slide;
+   - slide 7 opens vote 2, slide 8 vote 3 (each closes the one before);
    - slide 9 closes the votes and first shows only the headcount chart; the next click (**Show the votes →**) shrinks it and brings in 1 → 2 → 3;
    - slide 13 opens vote 4 (it stays open on 14 and 15);
    - slide 16 closes it and shows vote 1 → vote 4. Leave it up for Q&A.
@@ -40,7 +41,7 @@ The slides are generated from the Claude Slides deck ("Group D · Grow, Cut, Reb
 
 1. Download the deck's `project/` files (`deck.json`, `deck.css`, `slides/*.html`) into `deck-src/`.
 2. A new picture in the deck shows up as `/_blob/<id>`: save the picture in `img/` and add `"<id>": "img/<name>"` to `tools/blobs.json`.
-3. Run `node tools/import-deck.mjs`. Besides the deck, it adds the app-only parts: the cover QR code and slide 9's two steps. It rewrites the slides in `screen.html` and `css/slides.css`, swaps the deck's QR codes for live ones and fills in the vote numbers. It warns about any picture it can't find.
+3. Run `node tools/import-deck.mjs`. Besides the deck, it adds the app-only parts: the cover QR code, slide 6's "Now you are Mette" card and slide 9's two steps. It rewrites the slides in `screen.html` and `css/slides.css`, swaps the deck's QR codes for live ones and fills in the vote numbers. It warns about any picture it can't find.
 4. If a slide's script or timing changed, update it in `js/guide.js` (copied from the Speaker guide); the speaker view also shows the deck's own notes ("Deck notes").
 5. If a vote moves to another slide, change `VOTES` in `tools/import-deck.mjs` and `slide` in `js/votes.js`.
 
@@ -126,7 +127,7 @@ python3 -m http.server 8080 &
 node tools/e2e.mjs            # needs the playwright package
 ```
 
-After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 10) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
+After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 11) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
 
 ## Files
 

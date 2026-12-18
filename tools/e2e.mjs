@@ -66,6 +66,14 @@ await screen.waitForTimeout(800);
 const badge = await screen.textContent('section.active .mvote .qt2 span');
 assert(badge.includes('4 VOTES'), 'screen badge counts 4 votes: ' + badge);
 
+// Slide 6 starts with the "Now you are Mette" card; Next shows the slide.
+const card0 = await screen.$eval('section.active .youmette', (e) => getComputedStyle(e).opacity);
+const label6 = await spk.textContent('#nextBtn');
+await screen.screenshot({ path: out + 'screen-slide6-card.png' });
+await spk.click('#nextBtn'); await screen.waitForTimeout(1200);
+const card1 = await screen.$eval('section.active .youmette', (e) => getComputedStyle(e).opacity);
+assert(await onScreen() === 6 && card0 === '1' && card1 === '0' && label6.includes('Show the slide'), `slide 6: Mette card first, slide after a click (opacity ${card0} → ${card1}, button "${label6}")`);
+
 await spk.click('#nextBtn');
 await voters[0].waitForSelector('.again', { timeout: 10000 });
 assert(true, 'phone shows "vote again" when vote 2 opens');

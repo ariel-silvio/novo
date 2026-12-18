@@ -25,10 +25,13 @@ const blobs = JSON.parse(readFileSync(join(root, 'tools/blobs.json'), 'utf8'));
 //   close:   closes every vote when the slide appears
 //   results: the votes whose "__%" placeholders this slide fills, in order
 const VOTES = {
-  't1-cut': { open: 'v1' },
+  // steps: build steps (clicks before Next leaves the slide); next: the Next
+  // button's label before the last step; what: the "next" preview line;
+  // note: what the control panel says at each step.
+  't1-cut': { open: 'v1', steps: 2, next: 'Show the slide →', what: 'Same slide: the slide itself', note: ['"Now you are Mette" card: Next shows the slide', 'slide shown'] }, // step 0: Mette card (vote 1 already open)
   't2-office': { open: 'v2' },
   't3-leaders': { open: 'v3' },
-  'cost': { close: true, results: ['v1', 'v2', 'v3'], steps: 2 }, // step 0: chart only; click: votes come in
+  'cost': { close: true, results: ['v1', 'v2', 'v3'], steps: 2, next: 'Show the votes →', what: 'Same slide: the votes come in', note: ['votes hidden: Next shows them', 'votes shown'] }, // step 0: chart only; click: votes come in
   'r2-recs': { open: 'v4' },
   'r5-close': { close: true, results: ['v1', 'v4'] },
 };
@@ -66,6 +69,10 @@ const out = deck.order.map((id) => {
   if (v.open) attrs.push(`data-vote="${v.open}"`);
   if (v.close) attrs.push('data-close-votes');
   if (v.steps) attrs.push(`data-steps="${v.steps}"`);
+  const q = (x) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  if (v.next) attrs.push(`data-next="${q(v.next)}"`);
+  if (v.what) attrs.push(`data-next-what="${q(v.what)}"`);
+  if (v.note) attrs.push(`data-step-notes="${q(v.note.join('|'))}"`);
   h = h.replace(/^<section\b/, `<section ${attrs.join(' ')}`.trimEnd());
   if (v.open) h = h.replace(/class="mvote qr"/, `class="mvote qr" data-vote="${v.open}"`);
   if (v.results) {
@@ -78,6 +85,9 @@ const out = deck.order.map((id) => {
   // App-only addition (Ariel, 18 Dec): a live QR on the cover, so people can
   // join the vote before it starts. Kept here so it survives every import.
   if (id === 'g1-cover') h = h.replace(/<aside>/, '<div class="cvqr"><div class="qb"><span class="qrslot"></span></div><p><b>SCAN TO VOTE</b>Join now: four quick votes on Mette</p></div>\n<aside>');
+  // App-only addition (Ariel, 18 Dec): before slide 6, a card that makes the
+  // audience Mette and tells them how to vote. Step 0 of slide 6.
+  if (id === 't1-cut') h = h.replace(/<aside>/, '<div class="youmette"><div class="ym-in"><p class="ym-k">YOUR TURN</p><h2>Now you are Mette.</h2><p class="ym-sub">You will vote on the next 3 slides,<br>on your phone or computer.</p><ol class="ym-steps"><li><b>1</b>The cut</li><li><b>2</b>The office rule</li><li><b>3</b>The new leaders</li></ol></div><div class="ym-qr"><div class="qb"><span class="qrslot"></span></div><p><b>SCAN TO VOTE</b>or open the link in the Zoom chat</p></div></div>\n<aside>');
   return h;
 }).join('\n\n');
 
