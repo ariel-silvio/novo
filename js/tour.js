@@ -6,7 +6,7 @@ const STEPS = [
   ['#slideClock', 'This slide', 'Time on the current slide against the plan. It turns amber near the end and red when you run over. It only runs while the talk clock runs.'],
   ['#totalClock', 'The talk', 'The whole talk against 15:00, and whether we are on time, late or ahead of the plan. Everyone sees the same clock.'],
   ['.talkbtns', 'Start and Prepare to start', 'The clock starts on its own at the first Next from slide 1, or press Start. The same button then pauses and resumes. "Prepare to start" (two clicks) puts slide 1 up, the clock back to 0:00 and the votes back to zero: use it before each run.'],
-  ['#prompt', 'Your script', 'The words for this slide, right under the camera so you can read and still look at people. A− / A+ change the size; ⇔ Centre (key C) keeps the text in a narrow column in the middle, under the camera. "Deck notes" shows the notes from the slides instead.'],
+  ['#prompt', 'Your script', 'The words for this slide, right under the camera so you can read and still look at people. A− / A+ change the size; ⇔ Centre (key C) keeps the text in a narrow column in the middle. ▶ Roll (key R) scrolls the script by itself, paced to the slide\'s planned time while the talk clock runs; − / + make it slower or faster. "Notes" shows the notes from the slides instead.'],
   ['#editBtn', 'Change your words', 'Edit the script of the slide on screen and Save: every speaker sees the new version. "Use original" goes back to the speaker guide.'],
   ['.center', 'The slide everyone sees', 'This is exactly what the audience sees in Zoom right now, with the live vote counts.'],
   ['.side.right', 'Your turn, cues and the next slide', 'The banner says when you speak and when to hand over. The chips are cues, like "vote opens". Below: the next slide, so you can lead into it.'],
@@ -14,6 +14,7 @@ const STEPS = [
   ['.aux', 'Tips and reminders', 'Short tips for this slide and facts to have ready for questions.'],
   ['footer', 'Moving the slides', 'Next and Back move the slides for everyone (keys: → or Space, and ←). The numbers jump straight to a slide, coloured by presenter. On slide 6 the Mette card moves on by itself after 10 seconds (Next counts down and can go sooner), on slide 9 "Show the votes".'],
   ['#practice', 'Practice: rehearse on your own', 'Runs the deck only on your laptop: nothing moves for the others and the votes show example numbers. Good for rehearsing your part.'],
+  ['#qaBtn', 'Q&A answers', 'Likely questions with short answers, grouped by theme, with who answers and the slide to point at. Only on your laptop: the screen stays on slide 16. Key Q, and on slide 16 the Next button opens it too.'],
   ['#reportBtn', 'Timing: how did it go?', 'After a run, see how long each slide and each presenter took against the plan, and copy it to the group chat.'],
 ];
 
