@@ -10,7 +10,7 @@ const PRACTICE = new URLSearchParams(location.search).has('practice');
 document.body.classList.toggle('practice', PRACTICE);
 
 const $ = (id) => document.getElementById(id);
-let shown = -1, res = { results: {}, state: { open: {} } };
+let shown = -1, shownStep = -1, res = { results: {}, state: { open: {} } };
 let editing = null, edits = {}; // script editing (see the end of this file)
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const slides = await loadSlides();
@@ -29,10 +29,11 @@ function mount(box) {
 }
 const nowFrame = mount($('now')), nextFrame = mount($('next'));
 let lastResults = { results: {}, open: {} };
-function preview(frame, i) {
+function preview(frame, i, step = null) {
   frame.replaceChildren();
   if (i == null || !slides[i]) return;
   const sec = document.importNode(slides[i].el, true);
+  if (step != null && slides[i].steps > 1) sec.dataset.step = step;
   frame.append(sec);
   decorate(frame); paint(frame, lastResults);
   document.fonts.ready.then(() => fitText(frame));
@@ -108,22 +109,26 @@ $('talkPrep').onclick = () => {
 
 function render() {
   const i = st.index ?? 0, p = plan[i], s = slides[i];
-  if (i !== shown) {
-    shown = i;
-    preview(nowFrame, i); preview(nextFrame, i + 1 < slides.length ? i + 1 : null);
-    $('prompt').scrollTop = 0;
+  const step = st.step || 0, more = step < (s.steps || 1) - 1;
+  if (i !== shown || step !== shownStep) {
+    if (i !== shown) $('prompt').scrollTop = 0;
+    shown = i; shownStep = step;
+    preview(nowFrame, i, step);
+    // Next preview: this slide's next build step, or the next slide.
+    if (more) preview(nextFrame, i, step + 1); else preview(nextFrame, i + 1 < slides.length ? i + 1 : null, 0);
   }
   const who = PRESENTERS[p.who];
   $('nowNum').textContent = `Slide ${s.n} / ${slides.length}`;
   $('nowWho').textContent = who ? `${who.name} · ${fmt(p.start * 1000)}–${fmt((p.start + p.secs) * 1000)}` : '';
   $('nowWho').style.setProperty('--pc', who?.color);
   const n = slides[i + 1], np = plan[i + 1];
-  $('nextTitle').textContent = n ? `${n.n}. ${n.title}` : 'End of the deck: stay here for Q&A';
+  $('nextTitle').textContent = more ? `Same slide: the votes come in` : n ? `${n.n}. ${n.title}` : 'End of the deck: stay here for Q&A';
   $('nextWho').textContent = n ? PRESENTERS[np.who]?.name || '' : '';
   $('nextWho').style.setProperty('--pc', PRESENTERS[np?.who]?.color);
   $('nextWho').hidden = !n;
   for (const b of $('dots').children) b.classList.toggle('cur', Number(b.dataset.i) === i);
-  $('prev').disabled = i === 0; $('nextBtn').disabled = i === slides.length - 1;
+  $('prev').disabled = i === 0 && step === 0; $('nextBtn').disabled = i === slides.length - 1 && !more;
+  $('nextBtn').textContent = more ? 'Show the votes →' : 'Next →';
 
   $('cues').innerHTML = p.cues.map((c) => `<span class="cue ${c[0] === 'c' ? '' : c[0]}">${esc(c.slice(2))}</span>`).join('');
   if (editing == null) {

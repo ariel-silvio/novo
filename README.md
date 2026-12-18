@@ -21,7 +21,7 @@ Static files only, hosted on GitHub Pages. Votes, the current slide and the talk
 4. Whoever is speaking clicks **Next →** (or →, Space, a clicker). The screen and every speaker view move together.
 5. With "Open and close votes with the slides" on (control panel, default on):
    - slide 6 opens vote 1, slide 7 vote 2, slide 8 vote 3;
-   - slide 9 closes the votes and shows 1 → 2 → 3;
+   - slide 9 closes the votes and first shows only the headcount chart; the next click (**Show the votes →**) shrinks it and brings in 1 → 2 → 3;
    - slide 13 opens vote 4 (it stays open on 14 and 15);
    - slide 16 closes it and shows vote 1 → vote 4. Leave it up for Q&A.
 6. The chat host posts the voting link in the Zoom chat on slide 4 (copy it from the control panel), and again on 6 and 13.
@@ -38,7 +38,7 @@ The slides are generated from the Claude Slides deck ("Group D · Grow, Cut, Reb
 
 1. Download the deck's `project/` files (`deck.json`, `deck.css`, `slides/*.html`) into `deck-src/`.
 2. A new picture in the deck shows up as `/_blob/<id>`: save the picture in `img/` and add `"<id>": "img/<name>"` to `tools/blobs.json`.
-3. Run `node tools/import-deck.mjs`. It rewrites the slides in `screen.html` and `css/slides.css`, swaps the deck's QR codes for live ones and fills in the vote numbers. It warns about any picture it can't find.
+3. Run `node tools/import-deck.mjs`. Besides the deck, it adds the app-only parts: the cover QR code and slide 9's two steps. It rewrites the slides in `screen.html` and `css/slides.css`, swaps the deck's QR codes for live ones and fills in the vote numbers. It warns about any picture it can't find.
 4. If a slide's script or timing changed, update it in `js/guide.js` (copied from the Speaker guide); the speaker view also shows the deck's own notes ("Deck notes").
 5. If a vote moves to another slide, change `VOTES` in `tools/import-deck.mjs` and `slide` in `js/votes.js`.
 
@@ -61,7 +61,7 @@ At [console.firebase.google.com](https://console.firebase.google.com):
 
 1. **Create a project**, e.g. `novo-vote`. Google Analytics: off. The free Spark plan is enough.
 2. **Build → Realtime Database → Create Database.** Location: Belgium (`europe-west1`). Start in **locked mode**.
-3. In the database, **Rules** tab: replace everything with the contents of [`database.rules.json`](database.rules.json) and click **Publish**. **Do this again whenever `database.rules.json` changes** (last change 18 Dec 2026: edited scripts. Before that, 17 Dec: the shared slide and talk clock. Without the latest rules, edits stay on one laptop, and without the 17 Dec ones the screen won't follow the speakers).
+3. In the database, **Rules** tab: replace everything with the contents of [`database.rules.json`](database.rules.json) and click **Publish**. **Do this again whenever `database.rules.json` changes** (last change 18 Dec 2026: edited scripts and the slide 9 build step. Before that, 17 Dec: the shared slide and talk clock. Without the latest rules, edits stay on one laptop, and without the 17 Dec ones the screen won't follow the speakers).
 4. **Data** tab: add a child to the root named `adminKeys`, and under it a child whose **name is your presenter key** and whose value is `true`.
    Pick a key of letters, digits and dashes (for example `mette-2026-ab7k`). Share it only with the group. Nobody else needs it, and it is not stored in this repo.
 5. **Build → Authentication → Get started → Sign-in method → Anonymous → Enable → Save.**
@@ -124,7 +124,7 @@ python3 -m http.server 8080 &
 node tools/e2e.mjs            # needs the playwright package
 ```
 
-After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 8) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
+After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 9) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
 
 ## Files
 

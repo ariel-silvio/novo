@@ -28,7 +28,7 @@ const VOTES = {
   't1-cut': { open: 'v1' },
   't2-office': { open: 'v2' },
   't3-leaders': { open: 'v3' },
-  'cost': { close: true, results: ['v1', 'v2', 'v3'] },
+  'cost': { close: true, results: ['v1', 'v2', 'v3'], steps: 2 }, // step 0: chart only; click: votes come in
   'r2-recs': { open: 'v4' },
   'r5-close': { close: true, results: ['v1', 'v4'] },
 };
@@ -65,6 +65,7 @@ const out = deck.order.map((id) => {
   const attrs = [];
   if (v.open) attrs.push(`data-vote="${v.open}"`);
   if (v.close) attrs.push('data-close-votes');
+  if (v.steps) attrs.push(`data-steps="${v.steps}"`);
   h = h.replace(/^<section\b/, `<section ${attrs.join(' ')}`.trimEnd());
   if (v.open) h = h.replace(/class="mvote qr"/, `class="mvote qr" data-vote="${v.open}"`);
   if (v.results) {
@@ -74,6 +75,9 @@ const out = deck.order.map((id) => {
     h = h.replace(/<div class="vcol"><\/div>/g, () => `<div class="vcol" data-bar="${v.results[j++]}"><i></i></div>`);
     if (i !== v.results.length) console.warn(`! ${id}: ${i} "__%" placeholders for ${v.results.length} votes`);
   }
+  // App-only addition (Ariel, 18 Dec): a live QR on the cover, so people can
+  // join the vote before it starts. Kept here so it survives every import.
+  if (id === 'g1-cover') h = h.replace(/<aside>/, '<div class="cvqr"><div class="qb"><span class="qrslot"></span></div><p><b>SCAN TO VOTE</b>Join now: four quick votes on Mette</p></div>\n<aside>');
   return h;
 }).join('\n\n');
 

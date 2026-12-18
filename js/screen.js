@@ -14,14 +14,19 @@ function fit() {
 }
 addEventListener('resize', fit); fit();
 
-let current = -1;
-function render(i) {
-  if (i === current) return;
-  sections[current]?.classList.remove('active');
-  current = i;
-  sections[i].classList.add('active');
-  replayBars(sections[i]);
-  history.replaceState(null, '', '#' + (i + 1));
+let current = -1, curStep = -1;
+function render(i, step = 0) {
+  if (i === current && step === curStep) return;
+  const sec = sections[i], steps = Number(sec.dataset.steps) || 1;
+  if (i !== current) {
+    sections[current]?.classList.remove('active');
+    current = i;
+    sec.classList.add('active');
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  curStep = step;
+  if (steps > 1) sec.dataset.step = step; // slide 9: step 0 chart only, last step the votes
+  if (steps === 1 || step === steps - 1) replayBars(sec);
 }
 
 const backendP = createBackend();
@@ -29,7 +34,7 @@ const slides = await loadSlides();
 let status = {};
 const show = createShow({
   slides, backendP,
-  onChange: (st) => { status = st; render(st.index); title(); },
+  onChange: (st) => { status = st; render(st.index, st.step || 0); title(); },
 });
 function title() {
   document.title = `Screen · ${current + 1}/${sections.length}${status.synced ? ' · following the speakers' : ' · not synced'}`;

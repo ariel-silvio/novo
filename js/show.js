@@ -28,6 +28,7 @@ export async function loadSlides(base = '') {
     vote: s.dataset.vote || null,
     closeVotes: 'closeVotes' in s.dataset,
     notes: s.querySelector('aside')?.textContent.trim() || '',
+    steps: Number(s.dataset.steps) || 1, // build steps: clicks before Next leaves the slide
   }));
 }
 
@@ -50,14 +51,14 @@ export function fmt(ms, sign = false) {
 // isolated: true = practice alone. Nothing is shared: no database, no other windows.
 export function createShow({ slides, onChange, backendP = createBackend(), isolated = false }) {
   let backend = null, admin = isolated, offset = 0;
-  let index = 0, at = Date.now(), talk = null, synced = isolated, error = null, remote = false;
-  const emit = () => onChange?.({ index, at, talk, admin, synced, error, backend, isolated });
+  let index = 0, step = 0, at = Date.now(), talk = null, synced = isolated, error = null, remote = false;
+  const emit = () => onChange?.({ index, step, at, talk, admin, synced, error, backend, isolated });
   const post = (m) => { if (!isolated) channel.postMessage(m); };
   if (isolated) backendP = new Promise(() => {});
 
   if (!isolated) channel.onmessage = (e) => {
     const m = e.data || {};
-    if (m.type === 'slide' && (!remote || !synced)) { index = m.index; at = m.at; emit(); }
+    if (m.type === 'slide' && (!remote || !synced)) { index = m.index; step = m.step || 0; at = m.at; emit(); }
     if (m.type === 'talk' && !synced) { talk = m.talk; emit(); }
     if (m.type === 'admin') refreshAdmin();
   };
@@ -70,7 +71,7 @@ export function createShow({ slides, onChange, backendP = createBackend(), isola
     b.onShow((sh) => {
       if (sh.error) { error = 'Slide sync is blocked: publish the new database rules (README, step 3).'; emit(); return; }
       remote = true; synced = true; error = null;
-      if (sh.slide && typeof sh.slide.i === 'number') { index = Math.min(sh.slide.i, slides.length - 1); at = sh.slide.at; }
+      if (sh.slide && typeof sh.slide.i === 'number') { index = Math.min(sh.slide.i, slides.length - 1); step = sh.slide.step || 0; at = sh.slide.at; }
       talk = sh.talk || null;
       emit();
     });
@@ -79,16 +80,18 @@ export function createShow({ slides, onChange, backendP = createBackend(), isola
 
   const now = () => Date.now() + offset;
 
-  async function goTo(i) {
+  async function goTo(i, toStep = 0) {
     i = Math.max(0, Math.min(slides.length - 1, i));
-    const t = now();
+    toStep = Math.max(0, Math.min((slides[i].steps || 1) - 1, toStep));
+    const sameSlide = i === index;
+    const t = sameSlide ? at : now(); // a build step keeps the slide clock running
     // Start the talk clock when the talk moves past the cover, if nobody did.
-    if (!talk && i > 0 && index === 0) setTalk({ start: t });
-    const changes = voteChangesFor(slides[i]);
-    index = i; at = t; emit();
-    post({ type: 'slide', index: i, at: t });
+    if (!talk && i > 0 && index === 0) setTalk({ start: now() });
+    const changes = sameSlide ? {} : voteChangesFor(slides[i]);
+    index = i; step = toStep; at = t; emit();
+    post({ type: 'slide', index: i, step: toStep, at: t });
     if (backend && admin) {
-      try { await backend.showSlide(i, changes); error = null; }
+      try { await backend.showSlide(i, changes, toStep, t); error = null; }
       catch (e) {
         console.warn(e);
         error = 'Could not move the shared screen. Publish the new database rules (README, step 3).';
@@ -120,8 +123,11 @@ export function createShow({ slides, onChange, backendP = createBackend(), isola
   }
 
   return {
-    goTo, next: () => goTo(index + 1), prev: () => goTo(index - 1),
-    get index() { return index; }, get admin() { return admin; }, now, refreshAdmin,
+    goTo,
+    // Next shows the slide's next build step first (slide 9: the votes), then the next slide.
+    next: () => (step < (slides[index].steps || 1) - 1 ? goTo(index, step + 1) : goTo(index + 1)),
+    prev: () => (step > 0 ? goTo(index, step - 1) : goTo(index - 1, (slides[index - 1]?.steps || 1) - 1)),
+    get index() { return index; }, get step() { return step; }, get admin() { return admin; }, now, refreshAdmin,
     get backend() { return backend; },
     talkElapsed,
     // The slide clock runs only while the talk clock runs: 0:00 before Start,
