@@ -87,8 +87,9 @@ async function createFirebase() {
       return fb.onValue(fb.ref(db, '.info/serverTimeOffset'), (s) => { offset = s.val() || 0; cb(offset); });
     },
     // One write: the slide, plus any vote changes that go with it.
-    showSlide(i, voteChanges = {}) {
-      const upd = { slide: { i, at: Date.now() + offset } };
+    showSlide(i, voteChanges = {}, step = 0, at = null) {
+      const upd = { slide: { i, at: at ?? Date.now() + offset } };
+      if (step > 0) upd.slide.step = step; // left out at 0, so older rules still accept the write
       for (const [k, v] of Object.entries(voteChanges)) upd[`open/${k}`] = v;
       if (Object.keys(voteChanges).length && !round) upd.round = newRoundId();
       return fb.update(fb.ref(db, 'state'), upd);
@@ -158,9 +159,9 @@ function createLocal() {
     onResults(roundId, cb) { return sub((d) => cb(tally(d.votes[roundId]))); },
     onShow(cb) { return sub((d) => cb({ slide: d.state.slide ?? null, talk: d.state.talk ?? null })); },
     onClockOffset(cb) { cb(0); return () => {}; },
-    async showSlide(i, voteChanges = {}) {
+    async showSlide(i, voteChanges = {}, step = 0, at = null) {
       write((d) => {
-        d.state.slide = { i, at: Date.now() };
+        d.state.slide = { i, at: at ?? Date.now(), ...(step > 0 ? { step } : {}) };
         if (Object.keys(voteChanges).length) { Object.assign(d.state.open, voteChanges); d.state.round ||= newRoundId(); }
       });
     },

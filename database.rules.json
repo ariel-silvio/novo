@@ -31,6 +31,9 @@
         "at": {
           ".validate": "newData.isNumber()"
         },
+        "step": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10"
+        },
         "$other": {
           ".validate": false
         }

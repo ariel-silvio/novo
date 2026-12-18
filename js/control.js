@@ -15,7 +15,7 @@ const slides = await loadSlides();
 const box = $('now'), frame = document.createElement('div');
 frame.className = 'frame'; box.append(frame);
 new ResizeObserver(() => { frame.style.transform = `scale(${box.clientWidth / 1920})`; }).observe(box);
-let st = { index: 0 }, cur = -1, last = { results: {}, open: {} };
+let st = { index: 0 }, cur = -1, curStep = -1, last = { results: {}, open: {} };
 const show = createShow({ slides, backendP, onChange: (s) => { st = s; render(); } });
 $('slideList').innerHTML = slides.map((s, i) => {
   const p = PRESENTERS[S[i]?.[2]];
@@ -32,12 +32,15 @@ addEventListener('keydown', (e) => {
 });
 function render() {
   const i = st.index ?? 0;
-  if (i !== cur) {
-    cur = i;
-    frame.replaceChildren(document.importNode(slides[i].el, true));
+  const step = st.step || 0;
+  if (i !== cur || step !== curStep) {
+    cur = i; curStep = step;
+    const sec = document.importNode(slides[i].el, true);
+    if (slides[i].steps > 1) sec.dataset.step = step;
+    frame.replaceChildren(sec);
     decorate(frame); paint(frame, last); document.fonts.ready.then(() => fitText(frame));
   }
-  $('nowTitle').textContent = `Slide ${i + 1} of ${slides.length}: ${slides[i].title}`;
+  $('nowTitle').textContent = `Slide ${i + 1} of ${slides.length}: ${slides[i].title}` + (slides[i].steps > 1 ? (step < slides[i].steps - 1 ? ' · votes hidden: Next shows them' : ' · votes shown') : '');
   for (const b of $('slideList').children) b.classList.toggle('cur', Number(b.dataset.i) === i);
   $('warn').hidden = !st.error; $('warn').textContent = st.error || '';
   tick();
