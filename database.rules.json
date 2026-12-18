@@ -25,16 +25,28 @@
       "slide": {
         ".read": true,
         ".validate": "newData.hasChildren(['i', 'at'])",
-        "i": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 40" },
-        "at": { ".validate": "newData.isNumber()" },
-        "$other": { ".validate": false }
+        "i": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 40"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
       },
       "talk": {
         ".read": true,
         ".validate": "newData.hasChildren(['start'])",
-        "start": { ".validate": "newData.isNumber()" },
-        "stop": { ".validate": "newData.isNumber()" },
-        "$other": { ".validate": false }
+        "start": {
+          ".validate": "newData.isNumber()"
+        },
+        "stop": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
       },
       "$other": {
         ".validate": false
@@ -48,6 +60,25 @@
             ".write": "auth != null && auth.uid === $uid && $round === root.child('state/round').val() && root.child('state/open').child($vote).val() === true",
             ".validate": "newData.isString() && (newData.val() === 'stay' || newData.val() === 'leave')"
           }
+        }
+      }
+    },
+    "scripts": {
+      ".read": true,
+      "$slide": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
+        ".validate": "$slide.matches(/^s[0-9]{1,2}$/) && newData.hasChildren(['text', 'by', 'at'])",
+        "text": {
+          ".validate": "newData.isString() && newData.val().length <= 8000"
+        },
+        "by": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
         }
       }
     },

@@ -31,7 +31,7 @@ main{flex:1;display:flex;flex-direction:column;gap:12px;padding:10px 18px 12px;m
 .prompt p{margin:0 0 .55em}
 .prompt .meta{font-size:13px;color:var(--muted);margin-bottom:8px;letter-spacing:.5px}
 .prompt .brk{color:var(--amber)}
-.prompt-tools{display:flex;flex-direction:column;gap:6px;width:120px}
+.prompt-tools{display:flex;flex-direction:column;gap:6px;width:132px}
 .prompt-tools .sizes{display:flex;gap:6px}.prompt-tools .sizes button{flex:1;padding:0}
 /* Middle row: votes and tips | the slide, as big as it fits | turn, cues, next. */
 .stagerow{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,23%) 1fr minmax(220px,19%);gap:16px}
@@ -79,4 +79,23 @@ footer{display:flex;gap:12px;align-items:center;padding:12px 18px;background:var
 .dots button{min-height:34px;min-width:34px;padding:0 6px;font-size:13px;border-color:var(--pc);border-width:2px;background:transparent}
 .dots button.cur{background:var(--pc);color:#fff}
 .dots button.v::after{content:'•';color:var(--turq);margin-left:2px}
+#talkPrep.armed{background:#B42318;color:#fff;border-color:#B42318}
+button.ghost{background:transparent;font-weight:600;font-size:13px;min-height:34px}
+.practicebar{background:#4A2A7A;color:#fff;padding:8px 18px;font-size:14px;font-weight:600;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.practicebar button{min-height:32px;font-size:13px}
+body.practice header{box-shadow:inset 0 -3px 0 #9B6BFF}
+.editbtns{display:flex;flex-direction:column;gap:6px}
+.prompt-tools.editing #modeScript,.prompt-tools.editing #modeNotes{display:none}
+.prompt.editing{display:flex;flex-direction:column;overflow:hidden}
+.prompt textarea{width:100%;flex:1;min-height:0;box-sizing:border-box;resize:none;background:#0B1040;color:var(--ink);border:1px dashed var(--turq);border-radius:8px;padding:8px 12px;font:inherit;line-height:1.45}
+.prompt .meta .ed{color:var(--amber);margin-left:8px}
+.clock.total.ready span{color:var(--turq);font-weight:600}
+dialog.report{width:min(980px,94vw);max-height:88vh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+dialog.report::backdrop{background:rgba(3,5,28,.7)}
+.report .rhead{display:flex;gap:10px;align-items:center}.report h2{font:700 20px 'DM Sans';margin:0}
+.report table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.report th{text-align:left;color:var(--muted);font-size:12px;font-weight:600;padding:4px 6px}
+.report td{padding:5px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.report tbody.sum td{border-top:2px solid var(--line)}
+.report td.ok{color:var(--green)}.report td.late{color:var(--red);font-weight:700}.report td.early{color:var(--amber)}
 [hidden]{display:none!important}

@@ -90,5 +90,39 @@ await screen.screenshot({ path: out + 'screen-slide16.png' });
 await spk.screenshot({ path: out + 'speaker.png' });
 await ctl.screenshot({ path: out + 'control.png' });
 
+// Script editing: saved by an unlocked speaker, seen by another speaker view.
+await spk.click('#editBtn');
+await spk.fill('#prompt textarea', 'Edited line one.\n\nSecond paragraph.');
+await spk.click('#editSave'); await spk.waitForTimeout(800);
+const spk2 = await sc.newPage(); watch(spk2, 'speaker2');
+await spk2.goto(BASE + 'speaker.html' + EMU); await spk2.waitForTimeout(2500);
+const p2 = await spk2.textContent('#prompt');
+assert(p2.includes('Edited line one') && p2.includes('edited by'), 'edited script shows on another speaker laptop');
+await spk.click('#editBtn'); await spk.click('#editOrig'); await spk2.waitForTimeout(1200);
+assert(!(await spk2.textContent('#prompt')).includes('Edited line one'), '"Use original" brings the guide script back');
+
+// Timing report counts the run.
+await spk.click('#reportBtn');
+const rows = await spk.$$eval('dialog.report tbody:first-of-type tr', (r) => r.length);
+const s6 = await spk.textContent('dialog.report tbody:first-of-type tr:nth-child(6) td:nth-child(4)');
+assert(rows === 16 && s6 !== '–', `timing report lists 16 slides, slide 6 timed ${s6}`);
+await spk.screenshot({ path: out + 'speaker-report.png' });
+await spk.click('#closeRep');
+
+// Practice alone moves nothing shared.
+const before = await onScreen();
+await spk2.goto(BASE + 'speaker.html' + EMU + '&practice=1'); await spk2.waitForTimeout(1500);
+for (let i = 0; i < 3; i++) { await spk2.click('#nextBtn'); await spk2.waitForTimeout(200); }
+await screen.waitForTimeout(800);
+const own = await spk2.textContent('#nowNum');
+assert(await onScreen() === before && own.includes('4 /'), `practice alone: own view on ${own}, screen stays on slide ${before}`);
+
+// Prepare to start: two clicks → cover, clock ready, votes closed.
+await spk.click('#talkPrep'); await spk.click('#talkPrep'); await screen.waitForTimeout(1500);
+const plan0 = await spk.textContent('#totalPlan');
+assert(await onScreen() === 1 && plan0.includes('ready'), 'prepare to start: screen on slide 1, clock ' + plan0);
+await spk.click('#nextBtn'); await spk.waitForTimeout(1200);
+assert(!(await spk.textContent('#totalPlan')).includes('ready'), 'clock starts on the first Next');
+
 assert(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
 await browser.close();

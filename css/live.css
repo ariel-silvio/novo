@@ -6,3 +6,7 @@
 .vpanel .vcol.has i{border:none}
 section:not(.active) .vpanel .vcol i{transition:none}
 .mini .vpanel .vcol i{transition:none}
+
+/* Screen: "go full screen" hint, until the first click or key press. */
+.fshint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;background:rgba(10,14,122,.92);color:#fff;font:600 15px Inter,sans-serif;padding:8px 16px;border-radius:99px;box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none}
+.fshint b{color:#2EE6E6}

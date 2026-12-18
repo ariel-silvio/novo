@@ -44,16 +44,29 @@ function render() {
 }
 
 // ── talk clock ──
-$('talkStart').onclick = () => show.startTalk();
-$('talkPause').onclick = () => { const t = show.talk; if (t) t.stop == null ? show.pauseTalk() : show.resumeTalk(); };
-$('talkReset').onclick = () => show.resetTalk();
+$('talkMain').onclick = () => {
+  const s = show.talkState();
+  if (s === 'ready') show.startTalk(); else if (s === 'running') show.pauseTalk(); else show.resumeTalk();
+  tick();
+};
+let prepArmed = 0;
+$('talkPrep').onclick = () => {
+  const fresh = show.talkState() === 'ready' && (st.index ?? 0) === 0;
+  if (!fresh && Date.now() - prepArmed > 3000) {
+    prepArmed = Date.now(); $('talkPrep').textContent = 'Click again: resets clock and votes'; $('talkPrep').classList.add('armed');
+    setTimeout(() => { $('talkPrep').textContent = 'Prepare to start'; $('talkPrep').classList.remove('armed'); }, 3000);
+    return;
+  }
+  prepArmed = 0; $('talkPrep').textContent = 'Prepare to start'; $('talkPrep').classList.remove('armed');
+  show.prepare();
+};
 function tick() {
   const te = show.talkElapsed(), t = show.talk;
   $('totalTime').textContent = fmt(te);
   $('totalBar').style.width = Math.min(100, te / (TALK_SECONDS * 10)) + '%';
-  $('totalPlan').textContent = !t ? 'not started' : t.stop != null ? 'paused' : `of ${fmt(TALK_SECONDS * 1000)}`;
-  $('talkPause').textContent = t?.stop != null ? 'Resume' : 'Pause';
-  $('talkPause').disabled = $('talkReset').disabled = !t;
+  $('totalPlan').textContent = !t ? ((st.index ?? 0) === 0 ? 'ready · starts on Next' : 'not started') : t.stop != null ? 'paused' : `of ${fmt(TALK_SECONDS * 1000)}`;
+  const ts = show.talkState();
+  $('talkMain').textContent = ts === 'ready' ? 'Start' : ts === 'running' ? 'Pause' : 'Resume';
 }
 setInterval(tick, 500);
 

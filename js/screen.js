@@ -37,12 +37,25 @@ function title() {
 // Before the database answers, show the slide in the address bar (…/#6), or the cover.
 render(Math.max(0, Math.min(sections.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1)));
 
+// Full screen by default: browsers only allow it after a click or key press,
+// so the first one turns it on. P (or F) turns it on and off.
+const hint = document.getElementById('fsHint');
+const isFull = () => !!document.fullscreenElement;
+const goFull = () => document.documentElement.requestFullscreen?.().catch(() => {});
+const toggleFull = () => (isFull() ? document.exitFullscreen() : goFull());
+let autoFull = true;
+const showHint = () => { hint.hidden = isFull() || !document.fullscreenEnabled; };
+document.addEventListener('fullscreenchange', showHint); showHint();
+addEventListener('pointerdown', () => { if (autoFull && !isFull()) goFull(); autoFull = false; });
+
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
+  if (k === 'p' || k === 'P' || k === 'f' || k === 'F') { autoFull = false; toggleFull(); e.preventDefault(); return; }
+  if (autoFull && !isFull() && k !== 'Escape') goFull();
+  autoFull = false;
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(k)) show.next();
   else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)) show.prev();
-  else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
   else return;
   e.preventDefault();
 });
