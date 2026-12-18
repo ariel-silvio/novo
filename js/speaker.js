@@ -49,6 +49,11 @@ let mode = localStorage.getItem('novo-prompt-mode') || 'script';
 let size = Number(localStorage.getItem('novo-prompt-size')) || 26;
 const setSize = (s) => { size = Math.max(16, Math.min(56, s)); localStorage.setItem('novo-prompt-size', size); $('prompt').style.setProperty('--ps', size + 'px'); };
 setSize(size);
+// Centre (default on): narrow column in the middle, under the camera.
+let centre = localStorage.getItem('novo-prompt-centre') !== '0';
+const setCentre = (c) => { centre = c; localStorage.setItem('novo-prompt-centre', c ? '1' : '0'); $('prompt').classList.toggle('centre', c); $('centreBtn').classList.toggle('on', c); };
+setCentre(centre);
+$('centreBtn').onclick = () => setCentre(!centre);
 $('smaller').onclick = () => setSize(size - 2);
 $('bigger').onclick = () => setSize(size + 2);
 const setMode = (m) => { mode = m; localStorage.setItem('novo-prompt-mode', m); $('modeScript').classList.toggle('on', m === 'script'); $('modeNotes').classList.toggle('on', m === 'notes'); render(); };
@@ -84,6 +89,7 @@ addEventListener('keydown', (e) => {
   else if (k === '-') setSize(size - 2);
   else if (k === 's' || k === 'S') setMode(mode === 'script' ? 'notes' : 'script');
   else if (k === 'e' || k === 'E') startEdit();
+  else if (k === 'c' || k === 'C') setCentre(!centre);
   else return;
   e.preventDefault();
 });

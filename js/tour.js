@@ -6,7 +6,7 @@ const STEPS = [
   ['#slideClock', 'This slide', 'Time on the current slide against the plan. It turns amber near the end and red when you run over. It only runs while the talk clock runs.'],
   ['#totalClock', 'The talk', 'The whole talk against 15:00, and whether we are on time, late or ahead of the plan. Everyone sees the same clock.'],
   ['.talkbtns', 'Start and Prepare to start', 'The clock starts on its own at the first Next from slide 1, or press Start. The same button then pauses and resumes. "Prepare to start" (two clicks) puts slide 1 up, the clock back to 0:00 and the votes back to zero: use it before each run.'],
-  ['#prompt', 'Your script', 'The words for this slide, right under the camera so you can read and still look at people. A− / A+ change the size. "Deck notes" shows the notes from the slides instead.'],
+  ['#prompt', 'Your script', 'The words for this slide, right under the camera so you can read and still look at people. A− / A+ change the size; ⇔ Centre (key C) keeps the text in a narrow column in the middle, under the camera. "Deck notes" shows the notes from the slides instead.'],
   ['#editBtn', 'Change your words', 'Edit the script of the slide on screen and Save: every speaker sees the new version. "Use original" goes back to the speaker guide.'],
   ['.center', 'The slide everyone sees', 'This is exactly what the audience sees in Zoom right now, with the live vote counts.'],
   ['.side.right', 'Your turn, cues and the next slide', 'The banner says when you speak and when to hand over. The chips are cues, like "vote opens". Below: the next slide, so you can lead into it.'],

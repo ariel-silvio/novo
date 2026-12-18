@@ -112,3 +112,9 @@ dialog.tour::backdrop{background:transparent}
 [hidden]{display:none!important}
 @media (max-width:1500px){header .brand{display:none}.clock{min-width:132px}.clock b{font-size:30px}}
 @media (max-width:1300px){.me{font-size:0;gap:0}.me select{font-size:15px}}
+
+/* Centre: the script as a narrow column in the middle of the window, under
+   the camera, so the eyes stay near the lens (Ariel, 18 Dec). 40px = the
+   band's left edge + padding. */
+.prompt.centre > p,.prompt.centre > .meta{width:min(60vw,100%);margin-left:max(0px,calc(20vw - 40px));box-sizing:border-box}
+@media(max-width:900px){.prompt.centre > p,.prompt.centre > .meta{width:auto;margin-left:0}}
