@@ -95,7 +95,7 @@ await spk.click('#dots button[data-i="12"]'); await voters[0].waitForTimeout(120
 await vote(['stay', 'stay', 'stay', 'stay']);
 await spk.click('#dots button[data-i="15"]'); await screen.waitForTimeout(1500);
 const c16 = await screen.$$eval('section.active [data-pct]', (e) => e.map((x) => x.textContent));
-assert(JSON.stringify(c16) === '["75%","100%"]', 'slide 16 shows vote 1 → vote 4: ' + c16);
+assert(JSON.stringify(c16) === '["50%","100%"]', 'slide 16 shows vote 2 → vote 4: ' + c16);
 // On slide 16, Next opens the Q&A answers on this laptop only.
 const lbl16 = await spk.textContent('#nextBtn');
 await spk.click('#nextBtn'); await spk.waitForSelector('dialog.qadlg[open]');
