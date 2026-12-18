@@ -32,6 +32,7 @@ export async function loadSlides(base = '') {
     nextLabel: s.dataset.next || null, // Next button before the last step
     nextWhat: s.dataset.nextWhat || null, // "next" preview line before the last step
     stepNotes: s.dataset.stepNotes ? s.dataset.stepNotes.split('|') : null,
+    auto: Number(s.dataset.auto) * 1000 || 0, // step 0 moves on by itself after this many ms (slide 6 card)
   }));
 }
 
@@ -55,7 +56,33 @@ export function fmt(ms, sign = false) {
 export function createShow({ slides, onChange, backendP = createBackend(), isolated = false }) {
   let backend = null, admin = isolated, offset = 0;
   let index = 0, step = 0, at = Date.now(), talk = null, synced = isolated, error = null, remote = false;
-  const emit = () => onChange?.({ index, step, at, talk, admin, synced, error, backend, isolated });
+  const emit = () => { armAuto(); onChange?.({ index, step, at, talk, admin, synced, error, backend, isolated }); };
+
+  // Auto step (slide 6's Mette card): step 0 moves to step 1 by itself
+  // `auto` ms after the slide appeared. Every window counts from the same
+  // shared `at`, so they all move together; unlocked ones also write it
+  // (same value from each, so it doesn't matter who is first). Going Back to
+  // the card later does not bounce: only fires close to the deadline.
+  const AUTO_GRACE = 1500;
+  let autoTimer = null, autoDone = null; // autoDone: the slide visit (index:at) that already moved on
+  const autoDue = () => {
+    const s = slides[index];
+    if (autoDone === index + ':' + at) return null; // went Back to the card: stay there
+    return s?.auto && step === 0 && (s.steps || 1) > 1 ? at + s.auto : null;
+  };
+  function armAuto() {
+    clearTimeout(autoTimer); autoTimer = null;
+    if (step > 0) autoDone = index + ':' + at;
+    const due = autoDue(); if (due == null) return;
+    const wait = due - now();
+    if (wait < -AUTO_GRACE) return;
+    const i = index, a = at;
+    autoTimer = setTimeout(() => {
+      if (index !== i || at !== a || step !== 0) return;
+      autoDone = i + ':' + a;
+      if (admin || isolated) goTo(i, 1); else { step = 1; emit(); }
+    }, Math.max(0, wait));
+  }
   const post = (m) => { if (!isolated) channel.postMessage(m); };
   if (isolated) backendP = new Promise(() => {});
 
@@ -142,5 +169,7 @@ export function createShow({ slides, onChange, backendP = createBackend(), isola
     resetTalk: () => setTalk(null),
     prepare, talkState,
     get talk() { return talk; },
+    // ms until the card moves on by itself, or null
+    autoLeft: () => { const d = autoDue(); if (d == null) return null; const l = d - now(); return l < -AUTO_GRACE ? null : Math.max(0, l); },
   };
 }

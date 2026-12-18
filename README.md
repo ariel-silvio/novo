@@ -20,7 +20,7 @@ Static files only, hosted on GitHub Pages. Votes, the current slide and the talk
 3. **Amjad, Ariel, Rebecca** open `speaker.html`, pick their name under "I am". The clock says "ready · starts on Next" and starts itself on the first **Next** (or press **Start**). Then the same button is **Pause** / **Resume**.
 4. Whoever is speaking clicks **Next →** (or →, Space, a clicker). The screen and every speaker view move together.
 5. With "Open and close votes with the slides" on (control panel, default on):
-   - slide 6 opens vote 1 and first shows a **Now you are Mette** card (vote on the next 3 slides, phone or computer, big QR); the next click (**Show the slide →**) shows the slide;
+   - slide 6 opens vote 1 and first shows a **Now you are Mette** card (vote on the next 3 slides, phone or computer, big QR); after 10 seconds the slide comes by itself (the Next button counts down; **Show the slide →** goes sooner);
    - slide 7 opens vote 2, slide 8 vote 3 (each closes the one before);
    - slide 9 closes the votes and first shows only the headcount chart; the next click (**Show the votes →**) shrinks it and brings in 1 → 2 → 3;
    - slide 13 opens vote 4 (it stays open on 14 and 15);
@@ -127,7 +127,7 @@ python3 -m http.server 8080 &
 node tools/e2e.mjs            # needs the playwright package
 ```
 
-After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 11) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
+After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 12) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
 
 ## Files
 

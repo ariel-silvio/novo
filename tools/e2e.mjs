@@ -49,6 +49,9 @@ await spk.click('#dots button[data-i="0"]'); await screen.waitForTimeout(800);
 for (let i = 0; i < 5; i++) { await spk.click('#nextBtn'); await spk.waitForTimeout(300); }
 await screen.waitForTimeout(1200);
 assert(await onScreen() === 6, 'screen on another computer follows the speaker to slide 6');
+const card0 = await screen.$eval('section.active .youmette', (e) => getComputedStyle(e).opacity);
+const label6 = await spk.textContent('#nextBtn');
+await screen.screenshot({ path: out + 'screen-slide6-card.png' });
 
 const voters = [];
 for (let i = 0; i < 4; i++) {
@@ -66,13 +69,10 @@ await screen.waitForTimeout(800);
 const badge = await screen.textContent('section.active .mvote .qt2 span');
 assert(badge.includes('4 VOTES'), 'screen badge counts 4 votes: ' + badge);
 
-// Slide 6 starts with the "Now you are Mette" card; Next shows the slide.
-const card0 = await screen.$eval('section.active .youmette', (e) => getComputedStyle(e).opacity);
-const label6 = await spk.textContent('#nextBtn');
-await screen.screenshot({ path: out + 'screen-slide6-card.png' });
-await spk.click('#nextBtn'); await screen.waitForTimeout(1200);
-const card1 = await screen.$eval('section.active .youmette', (e) => getComputedStyle(e).opacity);
-assert(await onScreen() === 6 && card0 === '1' && card1 === '0' && label6.includes('Show the slide'), `slide 6: Mette card first, slide after a click (opacity ${card0} → ${card1}, button "${label6}")`);
+// Slide 6 moved on by itself from the Mette card (10 s), with nobody clicking.
+await screen.waitForFunction(() => getComputedStyle(document.querySelector('section.active .youmette')).opacity === '0', null, { timeout: 15000 });
+const step6 = await spk.textContent('#nextBtn');
+assert(await onScreen() === 6 && card0 === '1' && /Show the slide → \(\d+\)/.test(label6) && step6.startsWith('Next'), `slide 6: Mette card first ("${label6}"), then the slide by itself (button now "${step6}")`);
 
 await spk.click('#nextBtn');
 await voters[0].waitForSelector('.again', { timeout: 10000 });
