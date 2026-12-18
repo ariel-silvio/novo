@@ -96,6 +96,13 @@ await vote(['stay', 'stay', 'stay', 'stay']);
 await spk.click('#dots button[data-i="15"]'); await screen.waitForTimeout(1500);
 const c16 = await screen.$$eval('section.active [data-pct]', (e) => e.map((x) => x.textContent));
 assert(JSON.stringify(c16) === '["75%","100%"]', 'slide 16 shows vote 1 → vote 4: ' + c16);
+// On slide 16, Next opens the Q&A answers on this laptop only.
+const lbl16 = await spk.textContent('#nextBtn');
+await spk.click('#nextBtn'); await spk.waitForSelector('dialog.qadlg[open]');
+await spk.fill('#qFind', 'AI'); await spk.waitForTimeout(200);
+const aiHits = await spk.$$eval('dialog.qadlg details.qa:not([hidden])', (d) => d.length);
+await spk.click('#closeQA'); await screen.waitForTimeout(500);
+assert(lbl16 === 'Q&A answers' && aiHits >= 1 && aiHits <= 6 && await onScreen() === 16, `slide 16: Next opens the Q&A answers (${aiHits} hits for "AI"), screen stays on 16`);
 assert(await voters[0].isVisible('text=Next question soon') || await voters[0].isVisible('text=Thanks'), 'phones wait after the last vote closes');
 const talk = await spk.textContent('#totalPlan');
 assert(!talk.includes('not started'), 'talk clock started: ' + talk);

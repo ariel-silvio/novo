@@ -85,7 +85,7 @@ button.ghost{background:transparent;font-weight:600;font-size:13px;min-height:34
 .practicebar button{min-height:32px;font-size:13px}
 body.practice header{box-shadow:inset 0 -3px 0 #9B6BFF}
 .editbtns{display:flex;flex-direction:column;gap:6px}
-.prompt-tools.editing #modeScript,.prompt-tools.editing #modeNotes{display:none}
+.prompt-tools.editing .modes,.prompt-tools.editing .roll{display:none}
 .prompt.editing{display:flex;flex-direction:column;overflow:hidden}
 .prompt textarea{width:100%;flex:1;min-height:0;box-sizing:border-box;resize:none;background:#0B1040;color:var(--ink);border:1px dashed var(--turq);border-radius:8px;padding:8px 12px;font:inherit;line-height:1.45}
 .prompt .meta .ed{color:var(--amber);margin-left:8px}
@@ -118,3 +118,9 @@ dialog.tour::backdrop{background:transparent}
    band's left edge + padding. */
 .prompt.centre > p,.prompt.centre > .meta{width:min(60vw,100%);margin-left:max(0px,calc(20vw - 40px));box-sizing:border-box}
 @media(max-width:900px){.prompt.centre > p,.prompt.centre > .meta{width:auto;margin-left:0}}
+
+/* Roll: the script scrolls by itself (Ariel, 18 Dec) */
+.prompt.rolling{scroll-behavior:auto}
+.prompt-tools .roll #rollBtn{flex:2.2}
+.prompt-tools .modes button{font-size:13px}
+.prompt .rollspd{color:var(--turq);margin-left:8px}

@@ -29,7 +29,7 @@ Static files only, hosted on GitHub Pages. Votes, the current slide and the talk
 
 **Scripts.** In the speaker view, **✎ Edit script** (or E) edits the script of the slide on screen: a blank line starts a new paragraph, **Save** (or Ctrl/Cmd+Enter) shares it with every speaker view, **Use original** goes back to the speaker guide's text. An unlocked browser saves to the database; otherwise the edit stays on that laptop and says so.
 
-**New to the speaker view?** Press **? Tour** (it also opens by itself the first time, or add `?tour=1` to the address): a 14-step walk through every part of the page.
+**New to the speaker view?** Press **? Tour** (it also opens by itself the first time, or add `?tour=1` to the address): a 15-step walk through every part of the page.
 
 **Rehearsing.** **Practice** (speaker view) runs the deck just for you: nothing moves the shared screen, the clock or the votes of the others, and the votes show example numbers. **Timing** shows, for the current run and the last eight, how long each slide and each presenter took against the plan, and copies it as text. A run ends when someone presses **Prepare to start**. Reports stay on the laptop that recorded them.
 
@@ -127,7 +127,7 @@ python3 -m http.server 8080 &
 node tools/e2e.mjs            # needs the playwright package
 ```
 
-After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 13) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
+After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 14) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
 
 ## Files
 
@@ -150,3 +150,8 @@ After changing a CSS or JS file of the speaker view, raise the `?v=` number (now
 | `database.rules.json` | Database security rules |
 | `data/recorded.json` | Fallback results |
 | `vendor/` | Firebase SDK and QR code generator, bundled so the deck needs no CDN (`tools/build-vendor.sh` rebuilds them) |
+
+## Q&A answers
+
+`js/qa.js` holds likely questions with short answers, grouped by theme, with who answers and the slide to point at. Speakers open them with the **Q&A** button (key Q) in the speaker view, or with Next on slide 16; the screen stays on slide 16. `qa.html` shows the same as a page. Never share either in Zoom.
+

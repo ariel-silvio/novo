@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Q&amp;A answers · Group D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/qa.css?v=14">
+<style>
+  :root{--turq:#2EE6E6;--panel:#0E1350;--line:#262C78;--ink:#F3F6FB;--muted:#AEB5E3;--amber:#F2B233}
+  body{margin:0;background:var(--panel);color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif}
+  main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+  .kick{color:var(--turq);font-weight:600;letter-spacing:.12em;font-size:13px;text-transform:uppercase;margin:0}
+  h1{font:700 36px/1.1 'DM Sans',sans-serif;margin:6px 0 4px}
+  .sub{color:var(--muted);margin:0 0 16px}
+  .sub a{color:#fff}
+  .qchips button{background:#1A2070;color:var(--ink);border:1px solid var(--line);cursor:pointer;font:inherit}
+  .qchips button:hover{border-color:var(--turq)}
+</style>
+</head>
+<body>
+<main>
+  <p class="kick">Group D · speakers only</p>
+  <h1>Q&amp;A answers</h1>
+  <p class="sub">Grouped by theme, with who answers and the slide to point at. Tap a question for the answer. Never share this page in Zoom. <a href="./">Start page</a></p>
+  <div id="qa"></div>
+</main>
+<script type="module">
+  import { drawQA } from './js/qaview.js?v=14';
+  drawQA(document.getElementById('qa'));
+</script>
+</body>
+</html>

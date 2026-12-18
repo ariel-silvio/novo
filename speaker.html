@@ -6,16 +6,17 @@
 <title>Speaker · Grow, Cut, Rebuild</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Inter:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="css/stage.css?v=13">
-<link rel="stylesheet" href="css/slides.css?v=13">
-<link rel="stylesheet" href="css/live.css?v=13">
-<link rel="stylesheet" href="css/speaker.css?v=13">
+<link rel="stylesheet" href="css/stage.css?v=14">
+<link rel="stylesheet" href="css/slides.css?v=14">
+<link rel="stylesheet" href="css/live.css?v=14">
+<link rel="stylesheet" href="css/speaker.css?v=14">
+<link rel="stylesheet" href="css/qa.css?v=14">
 </head>
 <body>
 <!--
   SPEAKER VIEW, for Amjad, Ariel and Rebecca, each on their own laptop.
   Next / Back here move the shared screen (screen.html) for everyone.
-  Keys: → / Space next · ← back · + / − text size · S script or deck notes
+  Keys: → / Space next · ← back · + / − text size · S script or deck notes · C centre · R roll, [ ] roll speed · Q Q&amp;A answers
 -->
 <header>
   <div class="brand"><b>Speaker view</b><span>Group D · Grow, Cut, Rebuild</span></div>
@@ -25,6 +26,7 @@
   <span id="sync" class="pill">connecting…</span>
   <button id="practice" class="ghost" title="Practise on your own: nothing moves the shared screen or the votes">Practice</button>
   <button id="tourBtn" class="ghost" title="A guided walk through this page">? Tour</button>
+  <button id="qaBtn" class="ghost" title="Likely questions and short answers, by theme (Q). Only on this laptop.">Q&amp;A</button>
   <button id="reportBtn" class="ghost" title="How long each slide took, against the plan">Timing</button>
   <span class="grow"></span>
   <div class="clock" id="slideClock">
@@ -49,7 +51,7 @@
   <div class="scriptband">
     <div id="prompt" class="prompt"></div>
     <div class="prompt-tools">
-      <button id="modeScript" class="on">Script</button><button id="modeNotes">Deck notes</button>
+      <div class="sizes modes"><button id="modeScript" class="on">Script</button><button id="modeNotes" title="The notes from the slides">Notes</button></div>
       <button id="centreBtn" title="Narrow column in the middle of the screen, under the camera (C)">⇔ Centre</button>
       <button id="editBtn" title="Edit this slide's script (E)">✎ Edit script</button>
       <div id="editBtns" class="editbtns" hidden>
@@ -57,6 +59,7 @@
         <button id="editOrig" title="Throw away the edits and use the original script from the speaker guide">Use original</button>
       </div>
       <span class="grow"></span>
+      <div class="sizes roll"><button id="rollBtn" title="Roll the script by itself, paced to the slide's planned time (R). Runs while the talk clock runs.">▶ Roll</button><button id="rollSlow" title="Roll slower ([)">−</button><button id="rollFast" title="Roll faster (])">+</button></div>
       <div class="sizes"><button id="smaller" title="Smaller text (−)">A−</button><button id="bigger" title="Bigger text (+)">A+</button></div>
     </div>
   </div>
@@ -96,6 +99,6 @@
   <div id="dots" class="dots"></div>
   <button id="nextBtn" class="nav primary">Next →</button>
 </footer>
-<script type="module" src="js/speaker.js?v=13"></script>
+<script type="module" src="js/speaker.js?v=14"></script>
 </body>
 </html>

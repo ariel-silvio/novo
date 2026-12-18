@@ -1,0 +1,20 @@
+/* Q&A answers (js/qaview.js): speaker view dialog and qa.html */
+.qrule{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--amber,#F2B233);background:rgba(242,178,51,.1);border-radius:6px;color:var(--ink,#F3F6FB);font-size:15px}
+.qtools{position:sticky;top:0;z-index:2;background:var(--panel,#0E1350);padding:6px 0 10px;display:flex;flex-direction:column;gap:8px}
+.qtools input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid var(--line,#262C78);background:#03051C;color:var(--ink,#F3F6FB);font:inherit;font-size:16px}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchips button{padding:5px 10px;font-size:13px;border-radius:999px}
+.qtheme{scroll-margin-top:170px;margin-top:14px}
+.qtheme h3{margin:0 0 6px;font:700 20px/1.2 'DM Sans',Arial,sans-serif;color:var(--turq,#2EE6E6);display:flex;align-items:center;gap:10px}
+.qwho{font:600 12px/1 Inter,sans-serif;color:#fff;background:var(--pc,#555);padding:4px 8px;border-radius:999px;letter-spacing:.3px}
+.qwho.any{background:#3A3F7A}
+details.qa{border-top:1px solid var(--line,#262C78);padding:8px 2px}
+details.qa summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.qa summary::before{content:'+';color:var(--turq,#2EE6E6);width:14px;flex:none}
+details.qa[open] summary::before{content:'−'}
+details.qa .qs{margin-left:auto;font-weight:400;font-size:12px;color:var(--muted,#AEB5E3);white-space:nowrap}
+details.qa p{margin:6px 0 4px 24px;font-size:17px;line-height:1.5;color:var(--ink,#F3F6FB)}
+dialog.qadlg{width:min(1100px,94vw);height:88vh;display:none;flex-direction:column}
+dialog.qadlg[open]{display:flex}
+dialog.qadlg .qabody{overflow:auto;flex:1;min-height:0;padding-right:6px}
+dialog.qadlg .rhead a{color:var(--turq,#2EE6E6);font-size:14px}

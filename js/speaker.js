@@ -6,6 +6,7 @@ import { decorate, paint, fitText } from './live.js';
 import { S, PRESENTERS, TALK_SECONDS } from './guide.js';
 import { createRecorder, openReport } from './rehearsal.js';
 import { initTour } from './tour.js';
+import { openQA } from './qaview.js';
 
 const PRACTICE = new URLSearchParams(location.search).has('practice');
 document.body.classList.toggle('practice', PRACTICE);
@@ -54,6 +55,35 @@ let centre = localStorage.getItem('novo-prompt-centre') !== '0';
 const setCentre = (c) => { centre = c; localStorage.setItem('novo-prompt-centre', c ? '1' : '0'); $('prompt').classList.toggle('centre', c); $('centreBtn').classList.toggle('on', c); };
 setCentre(centre);
 $('centreBtn').onclick = () => setCentre(!centre);
+// Roll: the script scrolls by itself, paced so the whole text passes in
+// about 90% of the slide's planned time, times a speed factor (− / +).
+// It moves only while the talk clock runs and nobody is editing; it starts
+// from the top on every slide. Scrolling by hand still works.
+let roll = localStorage.getItem('novo-prompt-roll') === '1';
+let rollF = Number(localStorage.getItem('novo-prompt-rollf')) || 1;
+let rollPos = 0, rollLast = 0;
+function rollUi() {
+  $('rollBtn').textContent = roll ? `❚❚ ${rollF.toFixed(1)}×` : '▶ Roll';
+  $('rollBtn').classList.toggle('on', roll);
+  $('prompt').classList.toggle('rolling', roll);
+}
+const setRoll = (r) => { roll = r; localStorage.setItem('novo-prompt-roll', r ? '1' : '0'); rollPos = $('prompt').scrollTop; rollUi(); };
+const setRollF = (f) => { rollF = Math.round(Math.max(0.3, Math.min(3, f)) * 10) / 10; localStorage.setItem('novo-prompt-rollf', rollF); rollUi(); };
+$('rollBtn').onclick = () => setRoll(!roll);
+$('rollSlow').onclick = () => setRollF(rollF - 0.1);
+$('rollFast').onclick = () => setRollF(rollF + 0.1);
+rollUi();
+function rollFrame(t) {
+  const el = $('prompt'), dt = rollLast ? Math.min(0.1, (t - rollLast) / 1000) : 0; rollLast = t;
+  if (roll && editing == null && show.talkState() === 'running') {
+    const max = el.scrollHeight - el.clientHeight;
+    const secs = (plan[st.index ?? 0]?.secs || 60) * 0.9;
+    if (Math.abs(el.scrollTop - rollPos) > 2) rollPos = el.scrollTop; // scrolled by hand: carry on from there
+    if (max > 0 && rollPos < max) { rollPos = Math.min(max, rollPos + (max / secs) * rollF * dt); el.scrollTop = rollPos; }
+  }
+  requestAnimationFrame(rollFrame);
+}
+requestAnimationFrame(rollFrame);
 $('smaller').onclick = () => setSize(size - 2);
 $('bigger').onclick = () => setSize(size + 2);
 const setMode = (m) => { mode = m; localStorage.setItem('novo-prompt-mode', m); $('modeScript').classList.toggle('on', m === 'script'); $('modeNotes').classList.toggle('on', m === 'notes'); render(); };
@@ -76,7 +106,9 @@ if (PRACTICE) document.title = 'Practice · Grow, Cut, Rebuild';
 $('reportBtn').onclick = () => openReport(rec, { presenters: PRESENTERS });
 setMode(mode);
 $('prev').onclick = () => show.prev();
-$('nextBtn').onclick = () => show.next();
+// On the last slide Next opens the Q&A answers here; the screen stays on slide 16.
+$('nextBtn').onclick = () => ((st.index ?? 0) === slides.length - 1 && !((st.step || 0) < (slides[st.index].steps || 1) - 1) ? openQA() : show.next());
+$('qaBtn').onclick = () => openQA();
 $('dots').innerHTML = slides.map((s, i) => `<button data-i="${i}" class="${s.vote ? 'v' : ''}" style="--pc:${PRESENTERS[plan[i].who]?.color || '#555'}" title="${esc(s.n + '. ' + s.title)}">${s.n}</button>`).join('');
 $('dots').onclick = (e) => { const b = e.target.closest('button[data-i]'); if (b) show.goTo(Number(b.dataset.i)); };
 addEventListener('keydown', (e) => {
@@ -90,6 +122,10 @@ addEventListener('keydown', (e) => {
   else if (k === 's' || k === 'S') setMode(mode === 'script' ? 'notes' : 'script');
   else if (k === 'e' || k === 'E') startEdit();
   else if (k === 'c' || k === 'C') setCentre(!centre);
+  else if (k === 'r' || k === 'R') setRoll(!roll);
+  else if (k === 'q' || k === 'Q') openQA();
+  else if (k === '[') setRollF(rollF - 0.1);
+  else if (k === ']') setRollF(rollF + 0.1);
   else return;
   e.preventDefault();
 });
@@ -118,7 +154,7 @@ function render() {
   const i = st.index ?? 0, p = plan[i], s = slides[i];
   const step = st.step || 0, more = step < (s.steps || 1) - 1;
   if (i !== shown || step !== shownStep) {
-    if (i !== shown) $('prompt').scrollTop = 0;
+    if (i !== shown) { $('prompt').scrollTop = 0; rollPos = 0; }
     shown = i; shownStep = step;
     preview(nowFrame, i, step);
     // Next preview: this slide's next build step, or the next slide.
@@ -134,7 +170,7 @@ function render() {
   $('nextWho').style.setProperty('--pc', PRESENTERS[np?.who]?.color);
   $('nextWho').hidden = !n;
   for (const b of $('dots').children) b.classList.toggle('cur', Number(b.dataset.i) === i);
-  $('prev').disabled = i === 0 && step === 0; $('nextBtn').disabled = i === slides.length - 1 && !more;
+  $('prev').disabled = i === 0 && step === 0; $('nextBtn').disabled = false;
   nextLabel();
 
   $('cues').innerHTML = p.cues.map((c) => `<span class="cue ${c[0] === 'c' ? '' : c[0]}">${esc(c.slice(2))}</span>`).join('');
@@ -214,7 +250,7 @@ function tick() {
 function nextLabel() {
   const i = st.index ?? 0, s = slides[i], step = st.step || 0, more = step < (s.steps || 1) - 1;
   const left = show.autoLeft?.();
-  $('nextBtn').textContent = more ? (s.nextLabel || 'Next step →') + (left != null ? ` (${Math.ceil(left / 1000)})` : '') : 'Next →';
+  $('nextBtn').textContent = more ? (s.nextLabel || 'Next step →') + (left != null ? ` (${Math.ceil(left / 1000)})` : '') : i === slides.length - 1 ? 'Q&A answers' : 'Next →';
 }
 setInterval(tick, 500);
 setInterval(nextLabel, 250);
