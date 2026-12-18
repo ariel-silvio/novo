@@ -10,7 +10,7 @@ button:disabled{opacity:.4;cursor:default}
 .muted{color:var(--muted);font-size:13px;margin:6px 0 0}
 .pill{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .pill.ok{border-color:var(--green);color:var(--green)}.pill.bad{border-color:var(--red);color:var(--red)}.pill.warn{border-color:var(--amber);color:var(--amber)}
-header{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .brand{display:flex;flex-direction:column;line-height:1.2}.brand b{font-family:'DM Sans';font-size:18px}.brand span{color:var(--muted);font-size:12px}
 .me{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
 .clock{display:grid;grid-template-columns:auto auto;column-gap:8px;align-items:baseline;min-width:150px}
@@ -98,4 +98,17 @@ dialog.report::backdrop{background:rgba(3,5,28,.7)}
 .report td{padding:5px 6px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .report tbody.sum td{border-top:2px solid var(--line)}
 .report td.ok{color:var(--green)}.report td.late{color:var(--red);font-weight:700}.report td.early{color:var(--amber)}
+/* Guided tour */
+dialog.tour{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:none;background:transparent;overflow:hidden}
+dialog.tour::backdrop{background:transparent}
+.tour-hole{position:fixed;border-radius:10px;box-shadow:0 0 0 3px var(--turq),0 0 0 9999px rgba(3,5,28,.74);transition:all .35s cubic-bezier(.3,.7,.2,1);pointer-events:none}
+.tour-box{position:fixed;background:#fff;color:#0A0E7A;border-radius:12px;padding:16px 18px 14px;box-shadow:0 12px 40px rgba(0,0,0,.45);transition:top .35s,left .35s;box-sizing:border-box}
+.tour-box h3{font:700 20px 'DM Sans',sans-serif;margin:2px 0 6px}
+.tour-box .tour-n{margin:0;font-size:12px;font-weight:700;letter-spacing:1px;color:#00939D;text-transform:uppercase}
+.tour-box .tour-t{margin:0 0 12px;font-size:15px;line-height:1.45;color:#2A2F5E}
+.tour-b{display:flex;gap:6px;align-items:center}
+.tour-b button{background:#fff;color:#0A0E7A;border-color:#C9CCF2}
+.tour-b button.on{background:#0A0E7A;color:#fff;border-color:#0A0E7A}
 [hidden]{display:none!important}
+@media (max-width:1500px){header .brand{display:none}.clock{min-width:132px}.clock b{font-size:30px}}
+@media (max-width:1300px){.me{font-size:0;gap:0}.me select{font-size:15px}}

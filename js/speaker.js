@@ -5,6 +5,7 @@ import { createShow, loadSlides, fmt } from './show.js';
 import { decorate, paint, fitText } from './live.js';
 import { S, PRESENTERS, TALK_SECONDS } from './guide.js';
 import { createRecorder, openReport } from './rehearsal.js';
+import { initTour } from './tour.js';
 
 const PRACTICE = new URLSearchParams(location.search).has('practice');
 document.body.classList.toggle('practice', PRACTICE);
@@ -321,3 +322,5 @@ $('editBtn').onclick = startEdit;
 $('editSave').onclick = saveEdit;
 $('editCancel').onclick = stopEdit;
 $('editOrig').onclick = useOriginal;
+
+initTour();

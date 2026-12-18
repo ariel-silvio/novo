@@ -28,7 +28,9 @@ Static files only, hosted on GitHub Pages. Votes, the current slide and the talk
 
 **Scripts.** In the speaker view, **✎ Edit script** (or E) edits the script of the slide on screen: a blank line starts a new paragraph, **Save** (or Ctrl/Cmd+Enter) shares it with every speaker view, **Use original** goes back to the speaker guide's text. An unlocked browser saves to the database; otherwise the edit stays on that laptop and says so.
 
-**Rehearsing.** **Practice alone** (speaker view) runs the deck just for you: nothing moves the shared screen, the clock or the votes of the others, and the votes show example numbers. **Timing report** shows, for the current run and the last eight, how long each slide and each presenter took against the plan, and copies it as text. A run ends when someone presses **Prepare to start**. Reports stay on the laptop that recorded them.
+**New to the speaker view?** Press **? Tour** (it also opens by itself the first time, or add `?tour=1` to the address): a 14-step walk through every part of the page.
+
+**Rehearsing.** **Practice** (speaker view) runs the deck just for you: nothing moves the shared screen, the clock or the votes of the others, and the votes show example numbers. **Timing** shows, for the current run and the last eight, how long each slide and each presenter took against the plan, and copies it as text. A run ends when someone presses **Prepare to start**. Reports stay on the laptop that recorded them.
 
 If a speaker's view says **view only**, that laptop isn't unlocked: open the control panel there and enter the key. Windows of the same browser stay in step even without the database.
 
@@ -103,7 +105,7 @@ Free plan limit: 100 phones connected at the same time. Enough for the cohort.
 - [ ] Two or three of you vote from phones and a laptop; the phone chimes on each new vote, counts move on the slide.
 - [ ] Turn Wi-Fi off on the presenting laptop for 10 seconds: the chart label switches to saved results, then back to live.
 - [ ] Download results, commit them as `data/recorded.json`.
-- [ ] Each speaker does a run in **Practice alone** and checks the **Timing report**.
+- [ ] Each speaker does a run in **Practice** and checks **Timing**.
 - [ ] **Prepare to start** (click twice) before the real talk.
 
 ## Working on it locally
@@ -124,7 +126,7 @@ python3 -m http.server 8080 &
 node tools/e2e.mjs            # needs the playwright package
 ```
 
-After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 9) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
+After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 10) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
 
 ## Files
 
