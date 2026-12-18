@@ -33,7 +33,7 @@ const VOTES = {
   't3-leaders': { open: 'v3' },
   'cost': { close: true, results: ['v1', 'v2', 'v3'], steps: 2, next: 'Show the votes →', what: 'Same slide: the votes come in', note: ['votes hidden: Next shows them', 'votes shown'] }, // step 0: chart only; click: votes come in
   'r2-recs': { open: 'v4' },
-  'r5-close': { close: true, results: ['v1', 'v4'] },
+  'r5-close': { close: true, results: ['v2', 'v4'] }, // Ariel 19 Dec: vote 2 vs vote 4 (was 1 vs 4)
 };
 
 const deck = JSON.parse(readFileSync(join(src, 'deck.json'), 'utf8'));

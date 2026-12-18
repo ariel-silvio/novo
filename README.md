@@ -24,7 +24,7 @@ Static files only, hosted on GitHub Pages. Votes, the current slide and the talk
    - slide 7 opens vote 2, slide 8 vote 3 (each closes the one before);
    - slide 9 closes the votes and first shows only the headcount chart; the next click (**Show the votes →**) shrinks it and brings in 1 → 2 → 3;
    - slide 13 opens vote 4 (it stays open on 14 and 15);
-   - slide 16 closes it and shows vote 1 → vote 4. Leave it up for Q&A.
+   - slide 16 closes it and shows vote 2 → vote 4. Leave it up for Q&A.
 6. The chat host posts the voting link in the Zoom chat on slide 4 (copy it from the control panel), and again on 6 and 13.
 
 **Scripts.** In the speaker view, **✎ Edit script** (or E) edits the script of the slide on screen: a blank line starts a new paragraph, **Save** (or Ctrl/Cmd+Enter) shares it with every speaker view, **Use original** goes back to the speaker guide's text. An unlocked browser saves to the database; otherwise the edit stays on that laptop and says so.
@@ -127,7 +127,7 @@ python3 -m http.server 8080 &
 node tools/e2e.mjs            # needs the playwright package
 ```
 
-After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 14) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
+After changing a CSS or JS file of the speaker view, raise the `?v=` number (now 15) on the links in `speaker.html`, `control.html` and `screen.html`, so browsers fetch the new files instead of cached ones.
 
 ## Files
 

@@ -91,8 +91,8 @@ export const S=[
  ['Point to the two groups with your words: "what Novo reports" and "what it doesn\u2019t".'],
  ['Q&A: stress 13.8% in 2024, 14.0% in 2025; 114 of 288 new managers by 1 June 2026 (Novo wellbeing page).'],null],
 [16,'Close: your votes, three fixes, questions','B',30,870,70,
- ['c:Click → slide 16','v:V1 vs V4 result on screen','c:Leave this slide up for Q&A'],
- ['And here is your answer: [read vote 1 and vote 4]. After the cut, this many of you said Mette would stay. With our redo, this many.','Three changes: plan the cut and the rebuild as one, set office rules by role, and keep the what central and the how local.','Our message in one line: cut for speed, rebuild for trust. Tusind tak, thank you. Amjad, Ariel and I are happy to take your questions.'],
+ ['c:Click → slide 16','v:V2 vs V4 result on screen','c:Leave this slide up for Q&A'],
+ ['And here is your answer: [read vote 2 and vote 4]. After the cut and the office rule, this many of you said Mette would stay. With our redo, this many.','Three changes: plan the cut and the rebuild as one, set office rules by role, and keep the what central and the how local.','Our message in one line: cut for speed, rebuild for trust. Tusind tak, thank you. Amjad, Ariel and I are happy to take your questions.'],
  ['Pause for two seconds after "rebuild for trust" before "Tusind tak".'],
  ['Driver: stop clicking here. Do not leave slideshow mode.'],
  null]
