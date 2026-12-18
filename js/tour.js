@@ -12,7 +12,7 @@ const STEPS = [
   ['.side.right', 'Your turn, cues and the next slide', 'The banner says when you speak and when to hand over. The chips are cues, like "vote opens". Below: the next slide, so you can lead into it.'],
   ['.votes', 'Votes', 'Which vote is open and how many say Mette stays. Votes open and close by themselves on slides 6, 7, 8 and 13, and the results come up on 9 and 16.'],
   ['.aux', 'Tips and reminders', 'Short tips for this slide and facts to have ready for questions.'],
-  ['footer', 'Moving the slides', 'Next and Back move the slides for everyone (keys: → or Space, and ←). The numbers jump straight to a slide, coloured by presenter. On slide 6 the first Next reads "Show the slide" (after the Mette card), on slide 9 "Show the votes".'],
+  ['footer', 'Moving the slides', 'Next and Back move the slides for everyone (keys: → or Space, and ←). The numbers jump straight to a slide, coloured by presenter. On slide 6 the Mette card moves on by itself after 10 seconds (Next counts down and can go sooner), on slide 9 "Show the votes".'],
   ['#practice', 'Practice: rehearse on your own', 'Runs the deck only on your laptop: nothing moves for the others and the votes show example numbers. Good for rehearsing your part.'],
   ['#reportBtn', 'Timing: how did it go?', 'After a run, see how long each slide and each presenter took against the plan, and copy it to the group chat.'],
 ];

@@ -129,7 +129,7 @@ function render() {
   $('nextWho').hidden = !n;
   for (const b of $('dots').children) b.classList.toggle('cur', Number(b.dataset.i) === i);
   $('prev').disabled = i === 0 && step === 0; $('nextBtn').disabled = i === slides.length - 1 && !more;
-  $('nextBtn').textContent = more ? (s.nextLabel || 'Next step →') : 'Next →';
+  nextLabel();
 
   $('cues').innerHTML = p.cues.map((c) => `<span class="cue ${c[0] === 'c' ? '' : c[0]}">${esc(c.slice(2))}</span>`).join('');
   if (editing == null) {
@@ -204,7 +204,14 @@ function tick() {
     turn.textContent = `${PRESENTERS[p.who]?.name || 'Someone'} is speaking. Your part is done${i === plan.length - 1 ? ': Q&A next' : ''}.`;
   }
 }
+// Next button; on an auto step it counts down (slide 6 card: 10 s).
+function nextLabel() {
+  const i = st.index ?? 0, s = slides[i], step = st.step || 0, more = step < (s.steps || 1) - 1;
+  const left = show.autoLeft?.();
+  $('nextBtn').textContent = more ? (s.nextLabel || 'Next step →') + (left != null ? ` (${Math.ceil(left / 1000)})` : '') : 'Next →';
+}
 setInterval(tick, 500);
+setInterval(nextLabel, 250);
 
 // ── votes ──
 $('voteRows').innerHTML = VOTES.map((v) => `<div class="vrow" data-id="${v.id}">

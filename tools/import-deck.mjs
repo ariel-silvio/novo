@@ -28,7 +28,7 @@ const VOTES = {
   // steps: build steps (clicks before Next leaves the slide); next: the Next
   // button's label before the last step; what: the "next" preview line;
   // note: what the control panel says at each step.
-  't1-cut': { open: 'v1', steps: 2, next: 'Show the slide →', what: 'Same slide: the slide itself', note: ['"Now you are Mette" card: Next shows the slide', 'slide shown'] }, // step 0: Mette card (vote 1 already open)
+  't1-cut': { open: 'v1', steps: 2, auto: 10, next: 'Show the slide →', what: 'Same slide: the slide itself', note: ['"Now you are Mette" card: shows the slide after 10 s or on Next', 'slide shown'] }, // step 0: Mette card (vote 1 already open)
   't2-office': { open: 'v2' },
   't3-leaders': { open: 'v3' },
   'cost': { close: true, results: ['v1', 'v2', 'v3'], steps: 2, next: 'Show the votes →', what: 'Same slide: the votes come in', note: ['votes hidden: Next shows them', 'votes shown'] }, // step 0: chart only; click: votes come in
@@ -70,6 +70,7 @@ const out = deck.order.map((id) => {
   if (v.close) attrs.push('data-close-votes');
   if (v.steps) attrs.push(`data-steps="${v.steps}"`);
   const q = (x) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  if (v.auto) attrs.push(`data-auto="${v.auto}"`);
   if (v.next) attrs.push(`data-next="${q(v.next)}"`);
   if (v.what) attrs.push(`data-next-what="${q(v.what)}"`);
   if (v.note) attrs.push(`data-step-notes="${q(v.note.join('|'))}"`);
