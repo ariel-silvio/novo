@@ -15,14 +15,14 @@
   h1 em{font-style:normal;color:#3FD5CF}
   header p{color:#C9CCF2;margin-top:10px}
   .grid{width:100%;max-width:880px;display:grid;grid-template-columns:1fr;gap:16px}
-  @media (min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+  @media (min-width:640px){.grid{grid-template-columns:1fr 1fr}.card.wide{grid-column:1/-1}}
   a.card{display:flex;flex-direction:column;gap:6px;background:#fff;color:#0A0E7A;text-decoration:none;border-radius:14px;padding:22px 22px 20px;border-top:5px solid var(--c);transition:transform .15s,box-shadow .15s}
   a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.3);outline:none}
   .card .ico{font-size:30px}
   .card h2{font:700 24px/1.2 'DM Sans',sans-serif}
-  .card .who{font-size:13px;font-weight:600;color:var(--c);text-transform:uppercase;letter-spacing:.06em}
+  .card .who{font-size:13px;font-weight:600;color:var(--wc,var(--c));text-transform:uppercase;letter-spacing:.06em}
   .card p{color:#3A3F6B;font-size:15px}
-  .card .go{margin-top:auto;padding-top:10px;font-weight:600;color:var(--c)}
+  .card .go{margin-top:auto;padding-top:10px;font-weight:600;color:var(--wc,var(--c))}
   .more{width:100%;max-width:880px;margin-top:28px;color:#C9CCF2;font-size:14px}
   .more a{color:#fff}
   footer{margin-top:auto;padding-top:40px;color:#8F93C9;font-size:12px;text-align:center}
@@ -59,8 +59,14 @@
     <p>Would Mette stay? Four quick votes, on a phone or a computer.</p>
     <span class="go">Open voting page →</span>
   </a>
+  <a class="card wide" href="qa.html" style="--c:#F2B233;--wc:#A86F00">
+    <span class="ico">💬</span><span class="who">Amjad · Ariel · Rebecca · never share in Zoom</span>
+    <h2>Q&amp;A answers</h2>
+    <p>Likely questions with short answers, by theme, with who answers and the slide to point at. Works on a phone.</p>
+    <span class="go">Open Q&amp;A answers →</span>
+  </a>
 </main>
-<p class="more">Also: <a href="qa.html">Q&amp;A answers (speakers only, never share in Zoom)</a> · <a href="survey/">group survey</a></p>
+<p class="more">Also: <a href="survey/">group survey</a></p>
 <footer>Student case analysis, IE EMBA · Not affiliated with Novo Nordisk</footer>
 </body>
 </html>
