@@ -123,7 +123,10 @@ export function createShow({ slides, onChange, backendP = createBackend(), isola
     goTo, next: () => goTo(index + 1), prev: () => goTo(index - 1),
     get index() { return index; }, get admin() { return admin; }, now, refreshAdmin,
     get backend() { return backend; },
-    talkElapsed, slideElapsed: () => now() - at,
+    talkElapsed,
+    // The slide clock runs only while the talk clock runs: 0:00 before Start,
+    // frozen while paused.
+    slideElapsed: () => !talk ? 0 : Math.max(0, (talk.stop ?? now()) - Math.max(at, talk.start)),
     startTalk: () => setTalk({ start: now() }),
     pauseTalk: () => talk && talk.stop == null && setTalk({ start: talk.start, stop: now() }),
     resumeTalk: () => talk && talk.stop != null && setTalk({ start: now() - (talk.stop - talk.start) }),
