@@ -73,6 +73,7 @@ assert(badge.includes('4 VOTES'), 'screen badge counts 4 votes: ' + badge);
 await screen.waitForFunction(() => getComputedStyle(document.querySelector('section.active .youmette')).opacity === '0', null, { timeout: 15000 });
 const step6 = await spk.textContent('#nextBtn');
 assert(await onScreen() === 6 && card0 === '1' && /Show the slide → \(\d+\)/.test(label6) && step6.startsWith('Next'), `slide 6: Mette card first ("${label6}"), then the slide by itself (button now "${step6}")`);
+await spk.waitForTimeout(1200); // a Next within 1 s of the card moving on is swallowed
 
 await spk.click('#nextBtn');
 await voters[0].waitForSelector('.again', { timeout: 10000 });

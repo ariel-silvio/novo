@@ -64,7 +64,7 @@ export function createShow({ slides, onChange, backendP = createBackend(), isola
   // (same value from each, so it doesn't matter who is first). Going Back to
   // the card later does not bounce: only fires close to the deadline.
   const AUTO_GRACE = 1500;
-  let autoTimer = null, autoDone = null; // autoDone: the slide visit (index:at) that already moved on
+  let autoTimer = null, autoDone = null, autoFiredAt = 0; // autoDone: the slide visit (index:at) that already moved on
   const autoDue = () => {
     const s = slides[index];
     if (autoDone === index + ':' + at) return null; // went Back to the card: stay there
@@ -79,7 +79,7 @@ export function createShow({ slides, onChange, backendP = createBackend(), isola
     const i = index, a = at;
     autoTimer = setTimeout(() => {
       if (index !== i || at !== a || step !== 0) return;
-      autoDone = i + ':' + a;
+      autoDone = i + ':' + a; autoFiredAt = Date.now();
       if (admin || isolated) goTo(i, 1); else { step = 1; emit(); }
     }, Math.max(0, wait));
   }
@@ -155,7 +155,12 @@ export function createShow({ slides, onChange, backendP = createBackend(), isola
   return {
     goTo,
     // Next shows the slide's next build step first (slide 9: the votes), then the next slide.
-    next: () => (step < (slides[index].steps || 1) - 1 ? goTo(index, step + 1) : goTo(index + 1)),
+    // A Next pressed just as the card moved on by itself was meant for the
+    // card: swallow it, so it doesn't skip the slide (Ariel, 19 Dec).
+    next: () => {
+      if (Date.now() - autoFiredAt < 1000) return;
+      return step < (slides[index].steps || 1) - 1 ? goTo(index, step + 1) : goTo(index + 1);
+    },
     prev: () => (step > 0 ? goTo(index, step - 1) : goTo(index - 1, (slides[index - 1]?.steps || 1) - 1)),
     get index() { return index; }, get step() { return step; }, get admin() { return admin; }, now, refreshAdmin,
     get backend() { return backend; },
